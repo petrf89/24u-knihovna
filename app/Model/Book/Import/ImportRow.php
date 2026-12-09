@@ -14,7 +14,7 @@ final readonly class ImportRow
 	 */
 	public function __construct(
 		public int $position,
-		public BookData $book,
+		public ?BookData $book,
 		public ImportStatus $status,
 		public array $messages = [],
 	) {

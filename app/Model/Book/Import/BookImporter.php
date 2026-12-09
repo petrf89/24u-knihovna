@@ -21,8 +21,6 @@ final class BookImporter
 
 
 	/**
-	 * Preview of the books.json bundled with the application.
-	 *
 	 * @throws ImportException
 	 */
 	public function previewSample(): ImportPreview
@@ -36,16 +34,54 @@ final class BookImporter
 	 */
 	public function preview(string $content, string $fileName): ImportPreview
 	{
+		return new ImportPreview($fileName, $this->classify($this->parser->parse($content)));
+	}
+
+
+	/**
+	 * Classifies the records again against the current database, so books added since the preview
+	 * was created are skipped instead of being inserted twice.
+	 */
+	public function import(ImportPreview $preview): int
+	{
+		return $this->books->insertMany($this->refresh($preview)->booksToImport());
+	}
+
+
+	public function refresh(ImportPreview $preview): ImportPreview
+	{
+		$records = array_map(
+			static fn (ImportRow $row): BookData|string => $row->book ?? implode(' ', $row->messages),
+			$preview->rows,
+		);
+		$rows = array_map(
+			static fn (ImportRow $original, ImportRow $current): ImportRow => $original->status === ImportStatus::Invalid ? $original : $current,
+			$preview->rows,
+			$this->classify($records),
+		);
+
+		return new ImportPreview($preview->fileName, $rows);
+	}
+
+
+	/**
+	 * @param list<BookData|string> $records
+	 * @return list<ImportRow>
+	 */
+	private function classify(array $records): array
+	{
 		$existing = $this->books->existingKeys();
-		$seenKeys = $existing['keys'];
-		$seenIsbns = $existing['isbns'];
+		$catalogKeys = $existing['keys'];
+		$catalogIsbns = $existing['isbns'];
+		$fileKeys = [];
+		$fileIsbns = [];
 		$rows = [];
 
-		foreach ($this->parser->parse($content) as $index => $record) {
+		foreach ($records as $index => $record) {
 			$position = $index + 1;
 
 			if (is_string($record)) {
-				$rows[] = new ImportRow($position, new BookData('', '', null), ImportStatus::Invalid, [$record]);
+				$rows[] = new ImportRow($position, null, ImportStatus::Invalid, [$record]);
 				continue;
 			}
 
@@ -56,9 +92,12 @@ final class BookImporter
 				continue;
 			}
 
+			$key = $record->duplicateKey();
 			$duplicateMessage = match (true) {
-				$record->isbn !== null && isset($seenIsbns[$record->isbn]) => "Kniha s ISBN {$record->isbn} už existuje.",
-				isset($seenKeys[$record->duplicateKey()]) => 'Kniha se stejným názvem, autorem a rokem už existuje.',
+				$record->isbn !== null && isset($catalogIsbns[$record->isbn]) => "Kniha s ISBN {$record->isbn} už v katalogu je.",
+				isset($catalogKeys[$key]) => 'Kniha se stejným názvem, autorem a rokem už v katalogu je.',
+				$record->isbn !== null && isset($fileIsbns[$record->isbn]) => "Stejné ISBN má už záznam č. {$fileIsbns[$record->isbn]} v tomto souboru.",
+				isset($fileKeys[$key]) => "Stejnou knihu obsahuje už záznam č. {$fileKeys[$key]} v tomto souboru.",
 				default => null,
 			};
 
@@ -67,21 +106,15 @@ final class BookImporter
 				continue;
 			}
 
-			$seenKeys[$record->duplicateKey()] = true;
+			$fileKeys[$key] = $position;
 
 			if ($record->isbn !== null) {
-				$seenIsbns[$record->isbn] = true;
+				$fileIsbns[$record->isbn] = $position;
 			}
 
 			$rows[] = new ImportRow($position, $record, ImportStatus::New);
 		}
 
-		return new ImportPreview($fileName, $rows);
-	}
-
-
-	public function import(ImportPreview $preview): int
-	{
-		return $this->books->insertMany($preview->booksToImport());
+		return $rows;
 	}
 }

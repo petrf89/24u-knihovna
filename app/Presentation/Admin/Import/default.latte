@@ -46,9 +46,9 @@
 				<tbody>
 					<tr n:foreach="$preview->rows as $row" data-import-status="{$row->status->value}" class="import-table__row--{$row->status->value}">
 						<td class="is-numeric muted">{$row->position}</td>
-						<td>{$row->book->title ?: '–'}</td>
-						<td>{$row->book->author ?: '–'}</td>
-						<td class="is-numeric">{$row->book->publishedYear ?? '–'}</td>
+						<td>{$row->book?->title ?: '–'}</td>
+						<td>{$row->book?->author ?: '–'}</td>
+						<td class="is-numeric">{$row->book?->publishedYear ?? '–'}</td>
 						<td>
 							<span class="badge badge--{$row->status->value}">{$row->status->label()}</span>
 							<ul n:if="$row->messages" class="import-table__messages">
@@ -62,6 +62,7 @@
 
 		<div class="form__actions import-preview__actions">
 			<form n:name="confirmForm">
+				<input n:name="token">
 				<button n:name="import" class="button" disabled="{$newCount === 0}">
 					{if $newCount > 0}
 						Importovat {$newCount|plural: 'novou knihu', 'nové knihy', 'nových knih'}

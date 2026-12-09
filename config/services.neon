@@ -3,6 +3,7 @@ services:
 	- App\Model\Book\BookRepository
 	- App\Model\Book\Import\BookRecordParser
 	- App\Model\Book\Import\BookImporter(sampleFile: %rootDir%/data/books.json)
+	- App\Model\Book\Import\ImportPreviewStore(%tempDir%/import)
 	- App\Model\User\UserRepository
 	- App\Model\User\Authenticator
 	- App\Model\Setup\DatabaseSetup(

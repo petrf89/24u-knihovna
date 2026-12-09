@@ -106,7 +106,10 @@ final class BookRecordParser
 		try {
 			$data = Json::decode($content, forceArrays: true);
 		} catch (JsonException $e) {
-			throw new ImportException("Soubor není platný JSON ({$e->getMessage()}).");
+			throw new ImportException(match ($e->getCode()) {
+				JSON_ERROR_UTF8, JSON_ERROR_UTF16 => 'Soubor není v kódování UTF-8. Uložte ho prosím znovu jako UTF-8 (v Poznámkovém bloku: Uložit jako → Kódování UTF-8).',
+				default => 'Soubor není platný JSON. Zkontrolujte prosím uvozovky, čárky a závorky.',
+			});
 		}
 
 		$records = $this->extractRecords($data);
@@ -130,7 +133,6 @@ final class BookRecordParser
 
 	/**
 	 * @return list<mixed>
-	 * @throws ImportException
 	 */
 	private function extractRecords(mixed $data): array
 	{
@@ -163,9 +165,9 @@ final class BookRecordParser
 
 		return new BookData(
 			title: $this->toText($this->pick($record, 'title')) ?? '',
-			author: $this->toAuthor($this->pick($record, 'author')) ?? '',
+			author: $this->toNameList($this->pick($record, 'author')) ?? '',
 			publishedYear: $this->toYear($this->pick($record, 'year')),
-			genre: $this->toAuthor($this->pick($record, 'genre')),
+			genre: $this->toNameList($this->pick($record, 'genre')),
 			isbn: $isbn === null ? null : Isbn::normalize($isbn),
 			annotation: $this->toText($this->pick($record, 'annotation'), multiline: true),
 			rating: $this->toRating($this->pick($record, 'rating')),
@@ -211,7 +213,7 @@ final class BookRecordParser
 	/**
 	 * Authors (and genres) may come as a string, a list of strings or objects with a "name" key.
 	 */
-	private function toAuthor(mixed $value): ?string
+	private function toNameList(mixed $value): ?string
 	{
 		if (is_array($value) && isset($value['name'])) {
 			return $this->toText($value['name']);

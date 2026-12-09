@@ -33,7 +33,7 @@ final readonly class ImportPreview
 		$books = [];
 
 		foreach ($this->rows as $row) {
-			if ($row->status === ImportStatus::New) {
+			if ($row->status === ImportStatus::New && $row->book !== null) {
 				$books[] = $row->book;
 			}
 		}

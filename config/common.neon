@@ -18,6 +18,11 @@ session:
 	cookieSamesite: Lax
 
 
+forms:
+	messages:
+		'Nette\Forms\Controls\UploadControl::Valid': 'Soubor se nepodařilo nahrát – je možná větší než 5 MB. Zkuste to prosím znovu.'
+
+
 extensions:
 	dibi: Dibi\Bridges\Nette\DibiExtension3
 
