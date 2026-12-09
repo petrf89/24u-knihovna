@@ -1,0 +1,46 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_DEBUG: ${APP_DEBUG:-0}
+      DB_HOST: db
+      DB_NAME: knihovna
+      DB_USER: knihovna
+      DB_PASSWORD: knihovna
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-knihovna}
+      DEMO_DATA: ${DEMO_DATA:-1}
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - temp:/var/www/html/temp
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: knihovna
+      MARIADB_USER: knihovna
+      MARIADB_PASSWORD: knihovna
+      MARIADB_ROOT_PASSWORD: root
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_czech_ci
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db:
+  vendor:
+  temp:

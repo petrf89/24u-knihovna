@@ -1,0 +1,10 @@
+/docs/zadani/
+/vendor/
+/node_modules/
+/temp/*
+!/temp/.gitkeep
+/log/*
+!/log/.gitkeep
+/config/local.neon
+.env
+/docs/predavka.md

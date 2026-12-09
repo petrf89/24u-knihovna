@@ -1,0 +1,38 @@
+parameters:
+
+
+application:
+	errorPresenter:
+		4xx: Error:Error4xx
+		5xx: Error:Error5xx
+	mapping: App\Presentation\*\**Presenter
+
+
+latte:
+	strictTypes: yes
+	strictParsing: yes
+
+
+session:
+	expiration: 14 days
+	cookieSamesite: Lax
+
+
+extensions:
+	dibi: Dibi\Bridges\Nette\DibiExtension3
+
+
+dibi:
+	driver: mysqli
+	host: %database.host%
+	username: %database.user%
+	password: %database.password%
+	database: %database.name%
+	charset: utf8mb4
+	lazy: true
+
+
+di:
+	export:
+		parameters: no
+		tags: no

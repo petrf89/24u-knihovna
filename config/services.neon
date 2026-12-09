@@ -1,0 +1,26 @@
+services:
+	- App\Core\RouterFactory::createRouter
+	- App\Model\Book\BookRepository
+	- App\Model\Book\Import\BookRecordParser
+	- App\Model\Book\Import\BookImporter(sampleFile: %rootDir%/data/books.json)
+	- App\Model\User\UserRepository
+	- App\Model\User\Authenticator
+	- App\Model\Setup\DatabaseSetup(
+		migrationsDir: %rootDir%/database/migrations
+		demoBooksFile: %rootDir%/database/seed/demo-books.json
+		adminUsername: %admin.username%
+		adminPassword: %admin.password%
+		demoData: %demoData%
+	)
+	- App\Model\User\DemoCredentials(
+		username: %admin.username%
+		password: %admin.password%
+		visible: %admin.isDefault%
+	)
+	- App\Presentation\Admin\Book\BookFormFactory
+	- App\Presentation\Admin\Sign\SignInFormFactory
+
+
+latte:
+	extensions:
+		- App\Presentation\Accessory\LatteExtension(%rootDir%/www)
