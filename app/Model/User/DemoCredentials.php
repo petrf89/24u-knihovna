@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\User;
 
-/** Default login shown on the sign-in page until the administrator password is changed. */
+/** Default login hint for the sign-in page, shown while ADMIN_PASSWORD keeps its default value. */
 final readonly class DemoCredentials
 {
 	public function __construct(

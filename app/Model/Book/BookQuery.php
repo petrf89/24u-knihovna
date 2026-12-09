@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model\Book;
 
-/** Catalog filter: fulltext search and sorting, built from URL parameters. */
+/** Catalog filter: substring search and sorting, built from URL parameters. */
 final readonly class BookQuery
 {
 	public const DIRECTION_ASC = 'asc';

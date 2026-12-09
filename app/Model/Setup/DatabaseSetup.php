@@ -13,7 +13,7 @@ use Nette\Security\Passwords;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Finder;
 
-/** Prepares the database on container start: migrations, the admin account and demo books. */
+/** Prepares the database: migrations, the admin account and demo books. */
 final class DatabaseSetup
 {
 	private const MIGRATIONS_TABLE = 'schema_migrations';
@@ -108,7 +108,14 @@ final class DatabaseSetup
 	 */
 	private function ensureAdmin(callable $log): void
 	{
-		if ($this->users->exists($this->adminUsername)) {
+		$admin = $this->users->findByUsername($this->adminUsername);
+
+		if ($admin !== null) {
+			if (!$this->passwords->verify($this->adminPassword, (string) $admin['password_hash'])) {
+				$this->users->updatePasswordHash((int) $admin['id'], $this->passwords->hash($this->adminPassword));
+				$log("Administrator '{$this->adminUsername}' password updated from ADMIN_PASSWORD.");
+			}
+
 			return;
 		}
 

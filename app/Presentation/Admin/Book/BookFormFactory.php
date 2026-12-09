@@ -11,11 +11,11 @@ use App\Model\Book\Isbn;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\TextInput;
 
-/** Add / edit book form with the same rules on the client and the server. */
+/** Add / edit book form; duplicates (title + author + year, ISBN) are checked on the server only. */
 final class BookFormFactory
 {
 	public const NO_RATING = 0;
-	private const ISBN_PATTERN = '(?:\d[\- ]?){9}[\dXx]|(?:\d[\- ]?){12}\d';
+	private const ISBN_PATTERN = '(?:\d[\- ]?){9}[\dXx]|97[89](?:[\- ]?\d){10}';
 
 
 	public function __construct(
@@ -59,13 +59,17 @@ final class BookFormFactory
 
 		$form->addText('isbn', 'ISBN')
 			->setNullable()
-			->setHtmlAttribute('inputmode', 'numeric')
-			->setHtmlAttribute('placeholder', 'např. 978-80-7335-123-4')
+			->setHtmlAttribute('placeholder', 'např. 978-80-7335-123-6')
+			->setHtmlAttribute('autocomplete', 'off')
 			->addCondition($form::Filled)
-				->addRule($form::Pattern, 'ISBN musí mít 10 nebo 13 číslic (pomlčky a mezery nevadí).', self::ISBN_PATTERN)
 				->addRule(
-					static fn (TextInput $input): bool => Isbn::isValid((string) $input->getValue()),
-					'ISBN nemá platný kontrolní součet – zkontrolujte, zda jste ho opsali správně.',
+					$form::Pattern,
+					'ISBN musí mít 10 číslic, nebo 13 číslic začínajících 978 či 979 (pomlčky a mezery nevadí).',
+					self::ISBN_PATTERN,
+				)
+				->addRule(
+					[self::class, 'validateIsbn'],
+					'ISBN nemá platnou kontrolní číslici – zkontrolujte, zda jste ho opsali správně.',
 				);
 
 		$form->addRadioList('rating', 'Hodnocení', $this->ratingItems())
@@ -100,6 +104,15 @@ final class BookFormFactory
 		};
 
 		return $form;
+	}
+
+
+	/**
+	 * Mirrored in JavaScript as Nette.validators.AppPresentationAdminBookBookFormFactory_validateIsbn.
+	 */
+	public static function validateIsbn(TextInput $input): bool
+	{
+		return Isbn::isValid((string) $input->getValue());
 	}
 
 

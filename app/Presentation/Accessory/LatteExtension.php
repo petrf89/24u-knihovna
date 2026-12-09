@@ -7,7 +7,6 @@ namespace App\Presentation\Accessory;
 use DateTimeInterface;
 use Latte\Extension;
 
-/** Template filters and functions shared by the whole application. */
 final class LatteExtension extends Extension
 {
 	public function __construct(
@@ -54,9 +53,6 @@ final class LatteExtension extends Extension
 	}
 
 
-	/**
-	 * Static file path with a cache-busting version derived from its modification time.
-	 */
 	public function asset(string $path): string
 	{
 		$mtime = @filemtime("{$this->wwwDir}/{$path}");

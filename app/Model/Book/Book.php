@@ -40,20 +40,6 @@ final readonly class Book
 	}
 
 
-	public function toData(): BookData
-	{
-		return new BookData(
-			title: $this->title,
-			author: $this->author,
-			publishedYear: $this->publishedYear,
-			genre: $this->genre,
-			isbn: $this->isbn,
-			annotation: $this->annotation,
-			rating: $this->rating,
-		);
-	}
-
-
 	/**
 	 * @return list<string>
 	 */

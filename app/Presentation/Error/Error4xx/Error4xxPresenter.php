@@ -16,6 +16,5 @@ final class Error4xxPresenter extends BasePresenter
 		$code = $exception->getCode();
 		$this->getHttpResponse()->setCode($code);
 		$this->template->httpCode = $code;
-		$this->template->message = $code === 404 ? $exception->getMessage() : null;
 	}
 }

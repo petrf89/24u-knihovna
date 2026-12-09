@@ -11,7 +11,6 @@ use App\Model\Book\BookSort;
 use App\Presentation\BasePresenter;
 use Nette\Utils\Paginator;
 
-/** Public catalog: list with search and sorting, book detail and printable list. */
 final class BookPresenter extends BasePresenter
 {
 	public const PAGE_SIZE = 20;

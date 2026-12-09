@@ -28,12 +28,14 @@ a vloží šest ukázkových knih. Nic dalšího se spouštět nemusí. Připrav
 [`data/books.json`](data/books.json) se pak dá naimportovat v administraci tlačítkem
 **Použít připravený soubor books.json**.
 
-Port, heslo a další volby lze změnit v souboru `.env` vedle `docker-compose.yml`:
+Aplikace poslouchá jen na `localhost`, z jiných počítačů v síti dostupná není.
+Port, heslo a další volby lze změnit v souboru `.env` vedle `docker-compose.yml`
+a projeví se po `docker compose up -d`:
 
 ```dotenv
 APP_PORT=8080          # port na hostu
-ADMIN_USERNAME=admin   # účet se vytvoří při prvním startu
-ADMIN_PASSWORD=knihovna
+ADMIN_USERNAME=admin   # nové jméno založí další účet, starý zůstane
+ADMIN_PASSWORD=knihovna # nastaví se při každém startu kontejneru
 DEMO_DATA=1            # 0 = začít s prázdným katalogem
 APP_DEBUG=0            # 1 = ladicí lišta Tracy a podrobné chyby
 ```
@@ -50,7 +52,7 @@ Začít znovu s čistou databází: `docker compose down -v && docker compose up
   na velikosti písmen ani diakritice nezáleží („capek“ najde „Čapek“). Bez JavaScriptu funguje
   jako běžný formulář a stav hledání je vždy v URL, takže jde sdílet i vrátit tlačítkem Zpět.
 - **Detail knihy** po kliknutí kamkoli na řádek: anotace, hodnocení, žánr, ISBN.
-  „Zpět na katalog“ vrací na stejné hledání, řazení i stránku.
+  „Zpět na katalog“ vrací na stejné hledání, řazení i stránku (s JavaScriptem).
 - **Tisk seznamu**: tiskový náhled se otevře s dialogem tisku a respektuje aktuální hledání
   i řazení. Tisk se zobrazí i při Ctrl+P na kterékoli stránce (navigace a ovládací prvky
   se schovají).
@@ -60,7 +62,8 @@ Začít znovu s čistou databází: `docker compose down -v && docker compose up
 
 - **Přihlášení** s volbou „zůstat přihlášen“. Po přihlášení se uživatel vrátí na stránku,
   kterou chtěl otevřít. Po delší nečinnosti se odhlásí a dostane o tom zprávu.
-- **Přidání a úprava knihy** s validací na klientu i na serveru se stejnými pravidly.
+  Po pěti neúspěšných pokusech z jedné IP adresy se přihlášení na 15 minut zablokuje.
+- **Přidání a úprava knihy** s validací na klientu i na serveru (duplicity hlídá server).
   Chyby se zobrazují přímo u polí a mizí už během opravy. Nepovinná pole jsou viditelně označená.
   Formulář dále nabízí:
   - našeptávání autorů a žánrů, které už v katalogu jsou,
@@ -73,7 +76,8 @@ Začít znovu s čistou databází: `docker compose down -v && docker compose up
 - **Import z `books.json`** ve dvou krocích:
   1. Nahrání souboru přetažením nebo výběrem, případně použití připraveného souboru.
   2. Náhled všech záznamů se stavem *Nová* / *Už v evidenci* / *Chyba* a důvodem u každého
-     záznamu, s filtrem podle stavu. Uloží se jen nové knihy, v jedné transakci.
+     záznamu, s filtrem podle stavu. Uloží se jen nové knihy, v jedné transakci. Před uložením
+     se náhled znovu porovná s katalogem, takže mezitím přidané knihy se nezdvojí.
 
 | Detail knihy | Formulář s validací |
 |---|---|
@@ -85,7 +89,8 @@ Začít znovu s čistou databází: `docker compose down -v && docker compose up
 
 ### Formát souboru pro import
 
-Pole objektů, nebo objekt s klíčem `books` (případně `knihy`, `items`, `data`):
+Pole objektů, objekt s klíčem `books` (případně `knihy`, `items`, `data`, `records`),
+nebo jediný objekt knihy. Soubor musí být v kódování UTF-8 a mít nejvýše 5 MB:
 
 ```json
 [
@@ -105,7 +110,7 @@ Povinné jsou název, autor a rok vydání. Přesný formát zadávacího soubor
 import proto přijímá běžné varianty:
 
 - **Názvy klíčů:** anglické i české (`nazev`, `autor`, `rok_vydani`, `hodnoceni`, `anotace`),
-  camelCase i snake_case.
+  camelCase i snake_case (`published_year`, `publishedYear`, `rok_vydani` …).
 - **Autoři** jako text, jako pole (`["Terry Pratchett", "Neil Gaiman"]`) nebo jako objekty
   s klíčem `name`.
 - **Rok** jako číslo, text nebo datum (`"1990-05-01"`).
@@ -143,10 +148,11 @@ docker/                      Dockerfile a vstupní skript pro Apache + PHP
 
 Hlavní rozhodnutí:
 
-- **Nette + dibi.** Presentery jsou tenké, SQL je v repozitářích, validační pravidla jsou
+- **Nette + dibi.** Presentery jsou tenké, SQL je v repozitářích, validační limity jsou
   na jednom místě (`BookRules`) a sdílí je formulář i import.
-- **Progresivní vylepšení.** Všechno funguje i bez JavaScriptu. JS přidává živé hledání
-  (přes snippety Nette), validaci u polí, přetahování souboru a filtr náhledu importu.
+- **Progresivní vylepšení.** Hledání, řazení, formuláře i import fungují i bez JavaScriptu.
+  JS přidává živé hledání (přes snippety Nette), validaci u polí, přetahování souboru,
+  filtr náhledu importu a potvrzení mazání.
 - **Bez frontendového frameworku a bundleru.** Jeden malý `app.js` a SCSS kompilované do
   `www/assets/css/app.css`. Zkompilované CSS je v repozitáři, takže Node.js k spuštění
   aplikace není potřeba.
@@ -155,9 +161,11 @@ Hlavní rozhodnutí:
 - **Bezpečnost:**
   - hesla jsou uložená jako bcrypt hash (`Nette\Security\Passwords`),
   - formuláře a mazání chrání kontrola stejného původu (SameSite) proti CSRF,
-  - mazání a ostatní změnové akce jdou jen přes POST,
+  - mazání a ostatní změny dat jdou jen přes POST,
+  - přihlášení má omezený počet pokusů,
   - výstup escapuje Latte podle kontextu,
-  - SQL se skládá výhradně přes zástupné znaky dibi.
+  - uživatelské hodnoty jdou do SQL výhradně přes zástupné znaky dibi,
+  - náhled importu leží v dočasném souboru, v session je jen náhodný token.
 
 ## Vývoj
 
@@ -174,7 +182,7 @@ docker compose exec -u www-data app composer phpstan   # PHPStan, level 8
 
 ### Bez Dockeru (Apache + PHP)
 
-Potřebujete PHP 8.3+ s rozšířeními `mysqli` a `intl`, Apache s `mod_rewrite` a MySQL/MariaDB.
+Potřebujete PHP 8.3+ s rozšířeními `mysqli` a `mbstring`, Apache s `mod_rewrite` a MySQL/MariaDB.
 
 1. `composer install --no-dev`
 2. Nastavte proměnné prostředí `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`

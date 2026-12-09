@@ -14,9 +14,6 @@ abstract class BasePresenter extends Presenter
 	public const FLASH_INFO = 'info';
 
 
-	/**
-	 * Flash message with an optional follow-up link rendered next to the text.
-	 */
 	protected function flashWithLink(string $message, string $type, string $linkLabel, string $linkUrl): stdClass
 	{
 		$flash = $this->flashMessage($message, $type);

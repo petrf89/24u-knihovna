@@ -7,7 +7,6 @@ namespace App\Model\User;
 use Dibi\Connection;
 use Dibi\Row;
 
-/** Database access for administrator accounts. */
 final class UserRepository
 {
 	private const TABLE = 'users';
@@ -22,12 +21,6 @@ final class UserRepository
 	public function findByUsername(string $username): ?Row
 	{
 		return $this->db->fetch('SELECT * FROM %n WHERE username = %s', self::TABLE, $username);
-	}
-
-
-	public function exists(string $username): bool
-	{
-		return $this->findByUsername($username) !== null;
 	}
 
 

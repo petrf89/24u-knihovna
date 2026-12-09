@@ -8,7 +8,6 @@ use Dibi\Connection;
 use Dibi\Fluent;
 use Dibi\Row;
 
-/** Database access for the books table. */
 final class BookRepository
 {
 	private const TABLE = 'books';
@@ -137,8 +136,6 @@ final class BookRepository
 
 
 	/**
-	 * Keys of stored books for duplicate detection during import.
-	 *
 	 * @return array{keys: array<string, true>, isbns: array<string, true>}
 	 */
 	public function existingKeys(): array
@@ -163,8 +160,6 @@ final class BookRepository
 
 
 	/**
-	 * Distinct authors or genres for form autocompletion.
-	 *
 	 * @return list<string>
 	 */
 	public function distinctValues(string $column): array

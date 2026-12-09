@@ -1,5 +1,5 @@
 /**
- * Progressive enhancements – every feature also works without JavaScript.
+ * Progressive enhancements; search, sorting, forms and import also work without JavaScript.
  */
 (() => {
 	'use strict';
@@ -34,11 +34,26 @@
 		return true;
 	};
 
+	const isValidIsbn = (value) => {
+		const isbn = String(value ?? '').replace(/[\s-]+/g, '').toUpperCase();
+		if (/^\d{9}[\dX]$/.test(isbn)) {
+			const sum = [...isbn].reduce((total, char, i) => total + (char === 'X' ? 10 : Number(char)) * (10 - i), 0);
+			return sum % 11 === 0;
+		}
+		if (/^97[89]\d{10}$/.test(isbn)) {
+			const sum = [...isbn].reduce((total, char, i) => total + Number(char) * (i % 2 === 0 ? 1 : 3), 0);
+			return sum % 10 === 0;
+		}
+		return false;
+	};
+
 	const initFormValidation = () => {
 		const Nette = window.Nette;
 		if (!Nette) {
 			return;
 		}
+
+		Nette.validators.AppPresentationAdminBookBookFormFactory_validateIsbn = (element, argument, value) => isValidIsbn(value);
 
 		Nette.showFormErrors = (form, errors) => {
 			form.querySelectorAll('[data-field]').forEach((field) => {
@@ -102,7 +117,7 @@
 		});
 	};
 
-	/* Live search and AJAX sorting / paging through Nette snippets. */
+	/* Nette snippets for search, sorting and paging. */
 	const initLiveSearch = () => {
 		const form = document.querySelector('[data-live-search]');
 		const results = document.getElementById('snippet--results');
@@ -126,10 +141,15 @@
 					throw new Error(`HTTP ${response.status}`);
 				}
 				const payload = await response.json();
-				const html = payload.snippets?.['snippet--results'];
-				if (typeof html === 'string') {
-					results.innerHTML = html;
+				if (typeof payload.redirect === 'string') {
+					window.location.href = payload.redirect;
+					return;
 				}
+				const html = payload.snippets?.['snippet--results'];
+				if (typeof html !== 'string') {
+					throw new Error('Missing results snippet');
+				}
+				results.innerHTML = html;
 				const historyUrl = url.toString();
 				if (push) {
 					history.pushState({ liveSearch: true }, '', historyUrl);
@@ -139,6 +159,7 @@
 				syncPrintLink(historyUrl);
 			} catch (error) {
 				if (error.name !== 'AbortError') {
+					console.error('Live search failed, loading the full page.', error);
 					window.location.href = url.toString();
 				}
 			} finally {
@@ -146,13 +167,19 @@
 			}
 		};
 
+		const searchInput = form.querySelector('input[name="q"]');
+
 		const formUrl = () => {
 			const url = new URL(form.action, window.location.href);
-			new FormData(form).forEach((value, key) => {
-				if (value !== '') {
-					url.searchParams.set(key, value.toString());
+			new URLSearchParams(window.location.search).forEach((value, key) => {
+				if (key !== 'q' && key !== 'strana') {
+					url.searchParams.set(key, value);
 				}
 			});
+			const search = searchInput.value.trim();
+			if (search !== '') {
+				url.searchParams.set('q', search);
+			}
 			return url;
 		};
 
@@ -190,20 +217,13 @@
 			}
 			event.preventDefault();
 			const url = new URL(link.href);
-			const input = form.querySelector('input[name="q"]');
-			if (input) {
-				input.value = url.searchParams.get('q') ?? '';
-			}
-			form.querySelectorAll('input[type="hidden"]').forEach((hidden) => hidden.remove());
+			searchInput.value = url.searchParams.get('q') ?? '';
 			load(url, { push: true });
 		});
 
 		window.addEventListener('popstate', () => {
 			const url = new URL(window.location.href);
-			const input = form.querySelector('input[name="q"]');
-			if (input) {
-				input.value = url.searchParams.get('q') ?? '';
-			}
+			searchInput.value = url.searchParams.get('q') ?? '';
 			load(url);
 		});
 	};
@@ -230,7 +250,6 @@
 		});
 	};
 
-	/* Remaining characters counter for limited textareas. */
 	const initCounters = () => {
 		document.querySelectorAll('textarea[data-counter]').forEach((textarea) => {
 			const max = Number(textarea.dataset.counter);
@@ -248,7 +267,6 @@
 		});
 	};
 
-	/* Drag & drop upload with the selected file name. */
 	const initDropzone = () => {
 		const zone = document.querySelector('[data-dropzone]');
 		if (!zone) {
@@ -279,7 +297,6 @@
 		});
 	};
 
-	/* Import preview filter by status. */
 	const initImportFilter = () => {
 		const buttons = document.querySelectorAll('[data-import-filter]');
 		buttons.forEach((button) => button.addEventListener('click', () => {
@@ -295,7 +312,6 @@
 		}));
 	};
 
-	/* Confirmation of destructive actions. */
 	const initConfirm = () => {
 		document.addEventListener('submit', (event) => {
 			const message = event.target.dataset?.confirm;
@@ -305,11 +321,11 @@
 		});
 	};
 
-	/* "Back to catalog" returns to the previous list state (search, sort, page) when possible. */
+	/* "Back to catalog" returns to the previous list state when the detail was opened from it in the same tab. */
 	const initBackLinks = () => {
 		document.querySelectorAll('[data-back]').forEach((link) => {
 			link.addEventListener('click', (event) => {
-				if (!document.referrer) {
+				if (!document.referrer || history.length < 2) {
 					return;
 				}
 				const previous = new URL(document.referrer);

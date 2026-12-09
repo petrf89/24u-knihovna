@@ -3,10 +3,8 @@ set -e
 
 cd /var/www/html
 
-if [ ! -f vendor/autoload.php ]; then
-	echo "[app] Installing Composer dependencies..."
-	composer install --no-interaction --no-progress --prefer-dist
-fi
+echo "[app] Installing Composer dependencies..."
+composer install --no-interaction --no-progress --prefer-dist
 
 mkdir -p temp log
 chown -R www-data:www-data temp log

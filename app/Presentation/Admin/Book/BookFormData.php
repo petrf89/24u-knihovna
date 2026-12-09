@@ -25,10 +25,18 @@ final class BookFormData
 			title: trim($this->title),
 			author: trim($this->author),
 			publishedYear: $this->publishedYear,
-			genre: $this->genre === null ? null : trim($this->genre),
+			genre: self::optional($this->genre),
 			isbn: $this->isbn === null ? null : Isbn::normalize($this->isbn),
-			annotation: $this->annotation === null ? null : trim($this->annotation),
+			annotation: self::optional($this->annotation),
 			rating: $this->rating === BookFormFactory::NO_RATING ? null : $this->rating,
 		);
+	}
+
+
+	private static function optional(?string $value): ?string
+	{
+		$value = trim((string) $value);
+
+		return $value === '' ? null : $value;
 	}
 }

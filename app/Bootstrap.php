@@ -6,7 +6,7 @@ namespace App;
 
 use Nette\Bootstrap\Configurator;
 
-/** Builds the DI container; environment variables override the defaults. */
+/** Configures the application; environment variables override the defaults. */
 final class Bootstrap
 {
 	public const DEFAULT_ADMIN_PASSWORD = 'knihovna';

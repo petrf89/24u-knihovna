@@ -5,11 +5,7 @@
 	<p class="empty-state__code">{$httpCode}</p>
 	{if $httpCode === 404}
 		<h1 class="page-title">Tuhle stránku jsme nenašli</h1>
-		{if $message && !str_starts_with($message, 'No route')}
-			<p>{$message}</p>
-		{else}
-			<p>Odkaz je možná neplatný, nebo stránka už neexistuje.</p>
-		{/if}
+		<p>Odkaz je možná neplatný, nebo stránka (kniha) z katalogu mezitím zmizela.</p>
 	{elseif $httpCode === 403}
 		<h1 class="page-title">Sem nemáte přístup</h1>
 	{else}

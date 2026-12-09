@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Model\Book;
 
-/** ISBN-10 / ISBN-13 normalization and checksum validation. */
 final class Isbn
 {
 	public static function normalize(string $value): string

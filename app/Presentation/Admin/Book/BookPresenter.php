@@ -15,7 +15,6 @@ use Nette\Application\UI\Form;
 use Nette\Forms\Controls\SubmitButton;
 use Nette\Utils\Paginator;
 
-/** Book management: list, add, edit and delete. */
 final class BookPresenter extends AdminPresenter
 {
 	private ?Book $book = null;
