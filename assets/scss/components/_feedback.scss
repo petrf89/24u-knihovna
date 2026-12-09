@@ -1,0 +1,50 @@
+﻿@use '../tokens' as *;
+
+.flashes {
+	display: grid;
+	gap: .5rem;
+	margin-bottom: 1.5rem;
+}
+
+.flash {
+	display: flex;
+	align-items: flex-start;
+	gap: .65rem;
+	padding: .8rem 1rem;
+	border-radius: $radius-m;
+	border: 1px solid transparent;
+
+	&__icon {
+		width: 1.3rem;
+		height: 1.3rem;
+		margin-top: .1rem;
+	}
+
+	&__text {
+		margin: 0;
+	}
+
+	&__link {
+		margin-left: .35rem;
+		font-weight: 600;
+	}
+
+	&--success {
+		color: #23603b;
+		background: $color-success-soft;
+		border-color: rgba($color-success, .25);
+	}
+
+	&--error {
+		color: $color-error;
+		background: $color-error-soft;
+		border-color: rgba($color-error, .25);
+		margin-bottom: 1rem;
+	}
+
+	&--info {
+		color: $color-info;
+		background: $color-info-soft;
+		border-color: rgba($color-info, .2);
+	}
+}

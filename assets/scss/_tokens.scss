@@ -1,0 +1,38 @@
+// Design tokens: one place for colours, spacing and typography.
+
+$color-paper: #faf7f2;
+$color-surface: #fff;
+$color-ink: #2b2620;
+$color-muted: #6b6258;
+$color-border: #e4dccf;
+$color-border-strong: #cfc4b3;
+$color-accent: #7a2e2a;
+$color-accent-dark: #5c211e;
+$color-accent-soft: #f6ebe8;
+$color-star: #d6951a;
+$color-star-empty: #ddd3c4;
+$color-success: #2f7d4f;
+$color-success-soft: #e8f3ec;
+$color-warning: #9a6512;
+$color-warning-soft: #fbf1dc;
+$color-error: #b42318;
+$color-error-soft: #fcecea;
+$color-info: #2f5f8a;
+$color-info-soft: #e9f0f7;
+
+$font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+$font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+$radius-s: 6px;
+$radius-m: 10px;
+$radius-l: 16px;
+
+$shadow-card: 0 1px 2px rgba(43, 38, 32, .06), 0 4px 16px rgba(43, 38, 32, .05);
+$shadow-focus: 0 0 0 3px rgba(122, 46, 42, .28);
+
+$container-width: 72rem;
+$breakpoint-tablet: 48rem;
+$breakpoint-mobile: 36rem;
+
+$transition: 150ms ease;

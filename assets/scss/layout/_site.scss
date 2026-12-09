@@ -1,0 +1,186 @@
+@use '../tokens' as *;
+@use '../mixins' as *;
+
+.container {
+	width: 100%;
+	max-width: $container-width;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.site-header {
+	background: $color-surface;
+	border-bottom: 1px solid $color-border;
+
+	.is-admin & {
+		background: $color-ink;
+		border-bottom-color: $color-ink;
+	}
+
+	&__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 4rem;
+		flex-wrap: wrap;
+	}
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: .55rem;
+	color: $color-ink;
+	text-decoration: none;
+
+	&:hover {
+		color: $color-accent;
+	}
+
+	&__icon {
+		width: 1.6rem;
+		height: 1.6rem;
+		color: $color-accent;
+	}
+
+	&__name {
+		font-family: $font-heading;
+		font-size: 1.35rem;
+		font-weight: 700;
+	}
+
+	&__badge {
+		padding: .1rem .5rem;
+		font-size: .75rem;
+		font-weight: 600;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+		color: $color-ink;
+		background: $color-star;
+		border-radius: 999px;
+	}
+
+	.is-admin & {
+		color: #fff;
+
+		.brand__icon {
+			color: $color-star;
+		}
+	}
+}
+
+.site-nav {
+	display: flex;
+	align-items: center;
+	gap: .25rem;
+	flex-wrap: wrap;
+
+	&__link {
+		padding: .45rem .75rem;
+		font-weight: 500;
+		color: $color-ink;
+		text-decoration: none;
+		border-radius: $radius-s;
+		transition: background $transition, color $transition;
+
+		&:hover {
+			background: $color-accent-soft;
+			color: $color-accent-dark;
+		}
+
+		&.is-active {
+			color: $color-accent;
+			box-shadow: inset 0 -2px 0 $color-accent;
+			border-radius: 0;
+		}
+
+		&--muted {
+			color: $color-muted;
+		}
+
+		.is-admin & {
+			color: rgba(#fff, .85);
+
+			&:hover {
+				background: rgba(#fff, .1);
+				color: #fff;
+			}
+
+			&.is-active {
+				color: #fff;
+				box-shadow: inset 0 -2px 0 $color-star;
+			}
+		}
+	}
+
+	&__divider {
+		width: 1px;
+		height: 1.5rem;
+		margin: 0 .5rem;
+		background: rgba(#fff, .25);
+	}
+}
+
+.site-main {
+	flex: 1;
+	padding-top: 2rem;
+	padding-bottom: 3rem;
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.site-footer {
+	border-top: 1px solid $color-border;
+	color: $color-muted;
+	font-size: .875rem;
+
+	&__inner {
+		display: flex;
+		justify-content: space-between;
+		padding-top: 1.25rem;
+		padding-bottom: 1.25rem;
+	}
+}
+
+.page-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+	flex-wrap: wrap;
+	margin-bottom: 1.5rem;
+
+	&__actions {
+		display: flex;
+		gap: .5rem;
+		flex-wrap: wrap;
+	}
+}
+
+.page-title {
+	font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem);
+}
+
+.page-lead {
+	margin: 0;
+	color: $color-muted;
+}
+
+.section-title {
+	font-size: 1.25rem;
+}
+
+.card {
+	padding: 1.5rem;
+	background: $color-surface;
+	border: 1px solid $color-border;
+	border-radius: $radius-l;
+	box-shadow: $shadow-card;
+
+	@include below($breakpoint-mobile) {
+		padding: 1.1rem;
+	}
+}

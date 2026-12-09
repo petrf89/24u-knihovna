@@ -1,0 +1,456 @@
+@use '../tokens' as *;
+@use '../mixins' as *;
+
+.search {
+	margin-bottom: 1.25rem;
+
+	&__label {
+		display: block;
+		margin-bottom: .35rem;
+		font-weight: 600;
+	}
+
+	&__row {
+		display: flex;
+		gap: .5rem;
+		max-width: 40rem;
+	}
+
+	&__field {
+		position: relative;
+		flex: 1;
+	}
+
+	&__icon {
+		position: absolute;
+		left: .85rem;
+		top: 50%;
+		width: 1.15rem;
+		height: 1.15rem;
+		color: $color-muted;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+
+	&__input {
+		width: 100%;
+		min-height: 2.75rem;
+		padding: .55rem .9rem .55rem 2.6rem;
+		font: inherit;
+		background: $color-surface;
+		border: 1px solid $color-border-strong;
+		border-radius: $radius-m;
+
+		&:focus {
+			border-color: $color-accent;
+			@include focus-ring;
+		}
+	}
+
+	&__hint {
+		margin: .35rem 0 0;
+		font-size: .85rem;
+		color: $color-muted;
+	}
+}
+
+.results {
+	transition: opacity $transition;
+
+	&.is-loading {
+		opacity: .55;
+	}
+
+	&__summary {
+		min-height: 1.6rem;
+		margin-bottom: .75rem;
+		color: $color-muted;
+
+		strong {
+			color: $color-ink;
+		}
+	}
+
+	&__reset {
+		margin-left: .35rem;
+	}
+}
+
+.book-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: $color-surface;
+	border: 1px solid $color-border;
+	border-radius: $radius-l;
+	box-shadow: $shadow-card;
+	overflow: hidden;
+
+	th,
+	td {
+		padding: .85rem 1rem;
+		text-align: left;
+		vertical-align: middle;
+		border-bottom: 1px solid $color-border;
+	}
+
+	th.is-numeric,
+	td.is-numeric {
+		text-align: right;
+	}
+
+	thead th {
+		font-size: .8rem;
+		font-weight: 600;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+		color: $color-muted;
+		background: rgba($color-paper, .7);
+		white-space: nowrap;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	&__row {
+		transition: background $transition;
+
+		&[data-row-link] {
+			cursor: pointer;
+		}
+
+		&:hover {
+			background: $color-accent-soft;
+		}
+	}
+
+	&__main {
+		width: 45%;
+	}
+
+	&__title {
+		margin-right: .5rem;
+		font-family: $font-heading;
+		font-size: 1.08rem;
+		font-weight: 700;
+		color: $color-ink;
+		text-decoration: none;
+
+		&:hover {
+			color: $color-accent;
+			text-decoration: underline;
+		}
+	}
+
+	&__actions {
+		width: 1%;
+		white-space: nowrap;
+		text-align: right;
+
+		form {
+			display: inline;
+		}
+	}
+
+	// Cards instead of a table on small screens.
+	@include below($breakpoint-tablet) {
+		border: 0;
+		background: none;
+		box-shadow: none;
+
+		thead {
+			display: block;
+
+			tr {
+				display: flex;
+				flex-wrap: wrap;
+				gap: .25rem;
+				margin-bottom: .75rem;
+			}
+
+			th {
+				padding: 0;
+				border: 0;
+				background: none;
+			}
+		}
+
+		tbody,
+		tr,
+		td {
+			display: block;
+		}
+
+		.book-table__row {
+			position: relative;
+			margin-bottom: .75rem;
+			padding: .9rem 1rem;
+			background: $color-surface;
+			border: 1px solid $color-border;
+			border-radius: $radius-m;
+		}
+
+		td {
+			padding: .1rem 0;
+			border: 0;
+		}
+
+		td.is-numeric {
+			text-align: left;
+		}
+
+		td[data-label]::before {
+			content: attr(data-label) ': ';
+			color: $color-muted;
+			font-size: .85rem;
+		}
+
+		.book-table__main {
+			width: auto;
+			margin-bottom: .25rem;
+		}
+
+		.book-table__actions {
+			position: absolute;
+			top: .5rem;
+			right: .5rem;
+			width: auto;
+		}
+	}
+}
+
+.sort-link {
+	display: inline-flex;
+	align-items: center;
+	gap: .3rem;
+	color: inherit;
+	text-decoration: none;
+
+	&__icon {
+		font-size: .9rem;
+		opacity: .45;
+	}
+
+	&:hover {
+		color: $color-accent;
+	}
+
+	&.is-active {
+		color: $color-ink;
+
+		.sort-link__icon {
+			opacity: 1;
+			color: $color-accent;
+		}
+	}
+
+	@include below($breakpoint-tablet) {
+		padding: .3rem .7rem;
+		font-size: .8rem;
+		background: $color-surface;
+		border: 1px solid $color-border-strong;
+		border-radius: 999px;
+
+		&.is-active {
+			border-color: $color-accent;
+		}
+	}
+}
+
+.rating {
+	display: inline-flex;
+	align-items: center;
+	gap: .1rem;
+	vertical-align: middle;
+
+	&__star {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: $color-star-empty;
+
+		&.is-filled {
+			fill: $color-star;
+		}
+	}
+
+	&--small &__star {
+		width: 1rem;
+		height: 1rem;
+	}
+
+	&--none {
+		font-size: .85rem;
+		color: $color-muted;
+	}
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem;
+	flex-wrap: wrap;
+	margin-top: 1.5rem;
+
+	&__pages {
+		display: flex;
+		gap: .25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__item {
+		display: inline-grid;
+		place-items: center;
+		min-width: 2.5rem;
+		height: 2.5rem;
+		padding: 0 .6rem;
+		color: $color-ink;
+		text-decoration: none;
+		border: 1px solid $color-border;
+		border-radius: $radius-s;
+		background: $color-surface;
+
+		&:hover {
+			color: $color-accent;
+			border-color: $color-accent;
+		}
+
+		&.is-current {
+			color: #fff;
+			background: $color-accent;
+			border-color: $color-accent;
+			font-weight: 600;
+		}
+	}
+
+	&__gap {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.5rem;
+		color: $color-muted;
+	}
+}
+
+.empty-state {
+	padding: 3rem 1.5rem;
+	text-align: center;
+	background: $color-surface;
+	border: 1px dashed $color-border-strong;
+	border-radius: $radius-l;
+
+	&__icon {
+		width: 3rem;
+		height: 3rem;
+		margin-bottom: .75rem;
+		color: $color-border-strong;
+	}
+
+	&__title {
+		font-family: $font-heading;
+		font-size: 1.25rem;
+		font-weight: 700;
+		margin-bottom: .35rem;
+	}
+
+	&__code {
+		margin: 0;
+		font-family: $font-heading;
+		font-size: 4rem;
+		font-weight: 700;
+		line-height: 1;
+		color: $color-accent;
+	}
+
+	p:last-child {
+		margin-bottom: 0;
+	}
+
+	&--page {
+		max-width: 36rem;
+		margin: 2rem auto;
+	}
+}
+
+.book-detail {
+	max-width: 46rem;
+	padding: 2rem 2.25rem;
+	background: $color-surface;
+	border: 1px solid $color-border;
+	border-radius: $radius-l;
+	box-shadow: $shadow-card;
+
+	@include below($breakpoint-mobile) {
+		padding: 1.25rem;
+	}
+
+	&__eyebrow {
+		margin-bottom: .35rem;
+		font-size: .8rem;
+		font-weight: 600;
+		letter-spacing: .08em;
+		text-transform: uppercase;
+		color: $color-accent;
+	}
+
+	&__title {
+		font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem);
+	}
+
+	&__author {
+		font-size: 1.2rem;
+		color: $color-muted;
+	}
+
+	&__annotation {
+		margin-top: 1.75rem;
+		font-size: 1.05rem;
+		line-height: 1.75;
+
+		p {
+			max-width: 65ch;
+		}
+	}
+
+	&__footer {
+		margin-top: 1.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid $color-border;
+	}
+}
+
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2.5rem;
+	margin: 1.5rem 0 0;
+	padding: 1rem 0;
+	border-top: 1px solid $color-border;
+	border-bottom: 1px solid $color-border;
+
+	&__item {
+		dt {
+			font-size: .8rem;
+			font-weight: 600;
+			letter-spacing: .04em;
+			text-transform: uppercase;
+			color: $color-muted;
+		}
+
+		dd {
+			display: flex;
+			align-items: center;
+			gap: .5rem;
+			margin: .15rem 0 0;
+			font-size: 1.1rem;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	&__note {
+		font-size: .9rem;
+		color: $color-muted;
+	}
+}

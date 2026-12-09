@@ -1,0 +1,13 @@
+{
+	"name": "knihovna",
+	"private": true,
+	"description": "Front-end build: SCSS -> www/assets/css/app.css",
+	"scripts": {
+		"build": "sass assets/scss/app.scss www/assets/css/app.css --style=compressed --no-source-map",
+		"watch": "sass --watch assets/scss/app.scss:www/assets/css/app.css",
+		"vendor": "node -e \"require('fs').copyFileSync('vendor/nette/forms/src/assets/netteForms.min.js', 'www/assets/js/netteForms.min.js')\""
+	},
+	"devDependencies": {
+		"sass": "^1.83.0"
+	}
+}
