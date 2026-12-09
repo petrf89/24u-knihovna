@@ -1,0 +1,16 @@
+{block title}{$httpCode === 404 ? 'Stránka nenalezena' : 'Chyba požadavku'}{/block}
+
+{block content}
+<div class="empty-state empty-state--page">
+	<p class="empty-state__code">{$httpCode}</p>
+	{if $httpCode === 404}
+		<h1 class="page-title">Tuhle stránku jsme nenašli</h1>
+		<p n:if="$message && !str_starts_with($message, 'No route')">{$message}</p>
+		<p>Odkaz mohl být neplatný nebo kniha mezitím zmizela z katalogu.</p>
+	{elseif $httpCode === 403}
+		<h1 class="page-title">Sem nemáte přístup</h1>
+	{else}
+		<h1 class="page-title">Požadavek se nepodařilo zpracovat</h1>
+	{/if}
+	<p><a n:href=":Front:Book:default" class="button">Přejít do katalogu</a></p>
+</div>

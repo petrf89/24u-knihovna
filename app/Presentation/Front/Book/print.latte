@@ -1,0 +1,53 @@
+{block title}Tisk seznamu knih{/block}
+
+{block content}
+<div class="print-toolbar" data-autoprint>
+	<p class="print-toolbar__text">Náhled pro tisk: {count($books)|plural: 'kniha', 'knihy', 'knih'}{if $query->isFiltered()} odpovídající hledání „{$query->search}“{/if}.</p>
+	<div class="print-toolbar__actions">
+		<a n:href="default, ...$query->linkParameters()" class="button button--ghost">
+			<svg class="button__icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+			Zpět na katalog
+		</a>
+		<button type="button" class="button" data-print>
+			<svg class="button__icon" aria-hidden="true"><use href="#icon-print"></use></svg>
+			Vytisknout
+		</button>
+	</div>
+</div>
+
+<section class="print-sheet">
+	<header class="print-sheet__header">
+		<h1 class="print-sheet__title">Seznam knih</h1>
+		<p class="print-sheet__meta">
+			Stav k {$printedAt|czechDate: true}
+			· {count($books)|plural: 'kniha', 'knihy', 'knih'}
+			· řazeno podle: {$query->sort->label()|lower} {$query->descending ? '(sestupně)' : '(vzestupně)'}
+			{if $query->isFiltered()}· hledání: „{$query->search}“{/if}
+		</p>
+	</header>
+
+	{if $books}
+		<table class="print-table">
+			<thead>
+				<tr>
+					<th scope="col" class="is-numeric">#</th>
+					<th scope="col">Název</th>
+					<th scope="col">Autor</th>
+					<th scope="col" class="is-numeric">Rok vydání</th>
+					<th scope="col">Hodnocení</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr n:foreach="$books as $book">
+					<td class="is-numeric">{$iterator->counter}.</td>
+					<td><strong>{$book->title}</strong></td>
+					<td>{$book->author}</td>
+					<td class="is-numeric">{$book->publishedYear}</td>
+					<td>{if $book->rating !== null}{str_repeat('★', $book->rating)}{str_repeat('☆', 5 - $book->rating)}{else}–{/if}</td>
+				</tr>
+			</tbody>
+		</table>
+	{else}
+		<p>Seznam je prázdný.</p>
+	{/if}
+</section>

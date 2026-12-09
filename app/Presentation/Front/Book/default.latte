@@ -1,0 +1,80 @@
+{block title}Katalog knih{/block}
+
+{block content}
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Katalog knih</h1>
+		<p class="page-lead">{$totalCount|plural: 'kniha', 'knihy', 'knih'} v evidenci</p>
+	</div>
+	<div class="page-head__actions">
+		<a n:href="print, ...$query->linkParameters()" class="button button--secondary" data-print-link>
+			<svg class="button__icon" aria-hidden="true"><use href="#icon-print"></use></svg>
+			Vytisknout seznam
+		</a>
+	</div>
+</div>
+
+<form action="{link default}" method="get" class="search" role="search" data-live-search>
+	<label for="search-input" class="search__label">Hledat v katalogu</label>
+	<div class="search__row">
+		<div class="search__field">
+			<svg class="search__icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+			<input type="search" id="search-input" name="q" value="{$query->search}" class="search__input"
+				placeholder="Název, autor nebo žánr…" autocomplete="off" aria-describedby="search-hint">
+		</div>
+		<button type="submit" class="button">Hledat</button>
+	</div>
+	<p id="search-hint" class="search__hint">Na velikosti písmen ani diakritice nezáleží.</p>
+	{foreach $query->linkParameters() as $name => $value}
+		<input n:if="$name !== 'q' && $value !== null" type="hidden" name="{$name}" value="{$value}">
+	{/foreach}
+</form>
+
+<div n:snippet="results" class="results">
+	<p class="results__summary" role="status">
+		{if $query->isFiltered()}
+			Pro „<strong>{$query->search}</strong>“ {$paginator->getItemCount() === 1 ? 'byla nalezena' : ($paginator->getItemCount() >= 2 && $paginator->getItemCount() <= 4 ? 'byly nalezeny' : 'bylo nalezeno')}
+			{$paginator->getItemCount()|plural: 'kniha', 'knihy', 'knih'}.
+			<a n:href="default" class="results__reset" data-ajax>Zrušit hledání</a>
+		{elseif $paginator->getPageCount() > 1}
+			Zobrazeno {$paginator->getOffset() + 1}–{$paginator->getOffset() + count($books)} z {$paginator->getItemCount()}.
+		{/if}
+	</p>
+
+	{if $books}
+		<table class="book-table">
+			<caption class="visually-hidden">Seznam knih seřazený podle sloupce {$query->sort->label()}</caption>
+			<thead>
+				<tr>
+					{foreach $sortColumns as $column}
+						{include sortHeader, column: $column, query: $query, destination: 'default', class: $column === App\Model\Book\BookSort::Year ? 'is-numeric' : ''}
+					{/foreach}
+				</tr>
+			</thead>
+			<tbody>
+				<tr n:foreach="$books as $book" class="book-table__row" data-row-link>
+					<td class="book-table__main">
+						<a n:href="detail $book->id" class="book-table__title" data-row-target>{$book->title}</a>
+						<span n:if="$book->genre" class="tag">{$book->genre}</span>
+					</td>
+					<td data-label="Autor">{$book->author}</td>
+					<td data-label="Rok vydání" class="is-numeric">{$book->publishedYear}</td>
+					<td data-label="Hodnocení">{include rating, rating: $book->rating, size: 'small'}</td>
+				</tr>
+			</tbody>
+		</table>
+
+		{include pagination, paginator: $paginator, parameters: $query->linkParameters(), destination: 'default'}
+	{elseif $query->isFiltered()}
+		<div class="empty-state">
+			<p class="empty-state__title">Žádná kniha neodpovídá hledání „{$query->search}“.</p>
+			<p>Zkuste kratší výraz, jen příjmení autora, nebo <a n:href="default" data-ajax>zobrazte celý katalog</a>.</p>
+		</div>
+	{else}
+		<div class="empty-state">
+			<svg class="empty-state__icon" aria-hidden="true"><use href="#icon-book"></use></svg>
+			<p class="empty-state__title">Katalog je zatím prázdný.</p>
+			<p>Knihy přidáte v <a n:href=":Admin:Book:add">administraci</a> nebo je hromadně <a n:href=":Admin:Import:default">naimportujete ze souboru</a>.</p>
+		</div>
+	{/if}
+</div>

@@ -1,0 +1,89 @@
+{define icons}
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+	<symbol id="icon-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19v-5M8 7h7"/></symbol>
+	<symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2.8l2.84 5.75 6.35.92-4.6 4.48 1.09 6.32L12 17.27l-5.68 3 1.09-6.32-4.6-4.48 6.35-.92z"/></symbol>
+	<symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+	<symbol id="icon-print" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M7 9V3h10v6M7 18H4.5A1.5 1.5 0 0 1 3 16.5v-6A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H17M7 14h10v7H7z"/></symbol>
+	<symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+	<symbol id="icon-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+	<symbol id="icon-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+	<symbol id="icon-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+	<symbol id="icon-arrow-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/></symbol>
+	<symbol id="icon-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+	<symbol id="icon-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6m0 3.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+	<symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6m0-9.5V8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+{/define}
+
+
+{define rating, ?int $rating, string $size = 'normal'}
+	{if $rating === null}
+		<span class="rating rating--none">bez hodnocení</span>
+	{else}
+		<span class="rating rating--{$size}" role="img" aria-label="Hodnocení {$rating} z 5">
+			{for $i = 1; $i <= 5; $i++}
+				<svg n:class="rating__star, $i <= $rating ? is-filled" aria-hidden="true"><use href="#icon-star"></use></svg>
+			{/for}
+		</span>
+	{/if}
+{/define}
+
+
+{define sortHeader, App\Model\Book\BookSort $column, App\Model\Book\BookQuery $query, string $destination, string $class = ''}
+	{var $isActive = $column === $query->sort}
+	<th scope="col" n:class="$class" n:attr="aria-sort: $isActive ? ($query->descending ? 'descending' : 'ascending') : null">
+		<a n:href="$destination, ...$query->sortLinkParameters($column)" n:class="sort-link, $isActive ? is-active" data-ajax>
+			{$column->label()}
+			<span class="sort-link__icon" aria-hidden="true">{if !$isActive}↕{elseif $query->descending}↓{else}↑{/if}</span>
+			<span class="visually-hidden">{if $isActive}(seřazeno {$query->descending ? 'sestupně' : 'vzestupně'}, kliknutím obrátíte){else}(kliknutím seřadíte){/if}</span>
+		</a>
+	</th>
+{/define}
+
+
+{define pagination, Nette\Utils\Paginator $paginator, array $parameters, string $destination}
+	<nav n:if="$paginator->getPageCount() > 1" class="pagination" aria-label="Stránkování">
+		{var $page = $paginator->getPage()}
+		{var $last = $paginator->getLastPage()}
+		<a n:if="!$paginator->isFirst()" n:href="$destination, ...$parameters, strana: $page > 2 ? $page - 1 : null" class="pagination__item pagination__item--step" rel="prev" data-ajax>← Předchozí</a>
+		<ul class="pagination__pages">
+			{var $gap = false}
+			{for $p = 1; $p <= $last; $p++}
+				{if $p === 1 || $p === $last || abs($p - $page) <= 1}
+					{var $gap = false}
+					<li>
+						<a n:if="$p !== $page" n:href="$destination, ...$parameters, strana: $p > 1 ? $p : null" class="pagination__item" aria-label="Strana {$p}" data-ajax>{$p}</a>
+						<span n:if="$p === $page" class="pagination__item is-current" aria-current="page">{$p}</span>
+					</li>
+				{elseif !$gap}
+					{var $gap = true}
+					<li class="pagination__gap" aria-hidden="true">…</li>
+				{/if}
+			{/for}
+		</ul>
+		<a n:if="!$paginator->isLast()" n:href="$destination, ...$parameters, strana: $page + 1" class="pagination__item pagination__item--step" rel="next" data-ajax>Další →</a>
+	</nav>
+{/define}
+
+
+{define field, Nette\Forms\Controls\BaseControl $control, string $hint = '', string $class = ''}
+	{var $id = $control->getHtmlId()}
+	{var $describedBy = trim(($hint !== '' ? "{$id}-hint " : '') . "{$id}-error")}
+	<div n:class="field, $class, $control->hasErrors() ? is-invalid" data-field>
+		<label for="{$id}" class="field__label">
+			{$control->getCaption()}
+			<span n:if="!$control->isRequired()" class="field__optional">nepovinné</span>
+		</label>
+		{input $control, class: 'field__input', aria-describedby: $describedBy, aria-invalid: $control->hasErrors() ? 'true' : null}
+		<p n:if="$hint !== ''" id="{$id}-hint" class="field__hint">{$hint}</p>
+		<p id="{$id}-error" class="field__error" data-field-error>{foreach $control->getErrors() as $error}{$error}{sep} {/sep}{/foreach}</p>
+	</div>
+{/define}
+
+
+{define formErrors, Nette\Forms\Form $form}
+	<div n:if="$form->getOwnErrors()" class="flash flash--error" role="alert">
+		<svg class="flash__icon" aria-hidden="true"><use href="#icon-error"></use></svg>
+		<p class="flash__text" n:foreach="$form->getOwnErrors() as $error">{$error}</p>
+	</div>
+{/define}
