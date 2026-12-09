@@ -23,6 +23,12 @@ forms:
 		'Nette\Forms\Controls\UploadControl::Valid': 'Soubor se nepodařilo nahrát – je možná větší než 5 MB. Zkuste to prosím znovu.'
 
 
+http:
+	frames: DENY
+	headers:
+		X-Powered-By: null
+
+
 extensions:
 	dibi: Dibi\Bridges\Nette\DibiExtension3
 
