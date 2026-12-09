@@ -1,0 +1,12 @@
+{import '@form.latte'}
+{block title}Přidat knihu{/block}
+
+{block content}
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Přidat knihu</h1>
+		<p class="page-lead">Povinný je název, autor a rok vydání, ostatní můžete doplnit později.</p>
+	</div>
+</div>
+
+{include bookForm, form: $control['bookForm'], authorSuggestions: $authorSuggestions, genreSuggestions: $genreSuggestions}

@@ -1,0 +1,26 @@
+{import '@form.latte'}
+{block title}Upravit: {$book->title}{/block}
+
+{block content}
+<div class="page-head">
+	<div>
+		<h1 class="page-title">Upravit knihu</h1>
+		<p class="page-lead">{$book->title} · přidána {$book->createdAt|czechDate}</p>
+	</div>
+	<div class="page-head__actions">
+		<a n:href=":Front:Book:detail $book->id" class="button button--ghost">Zobrazit v katalogu</a>
+	</div>
+</div>
+
+{include bookForm, form: $control['bookForm'], authorSuggestions: $authorSuggestions, genreSuggestions: $genreSuggestions}
+
+<section class="danger-zone" aria-labelledby="danger-title">
+	<h2 id="danger-title" class="section-title">Smazat knihu</h2>
+	<p>Kniha zmizí z veřejného katalogu. Akci nelze vrátit.</p>
+	<form action="{link delete! $book->id}" method="post" data-confirm="Opravdu smazat knihu „{$book->title}“?">
+		<button type="submit" class="button button--danger">
+			<svg class="button__icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+			Smazat knihu
+		</button>
+	</form>
+</section>

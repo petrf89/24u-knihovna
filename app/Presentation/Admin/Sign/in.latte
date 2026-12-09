@@ -1,0 +1,28 @@
+{block title}Přihlášení{/block}
+
+{block content}
+<div class="auth">
+	<div class="card auth__card">
+		<h1 class="page-title">Přihlášení do administrace</h1>
+		<p class="page-lead">Správa katalogu: přidávání, úpravy a import knih.</p>
+
+		<form n:name="signInForm" class="form" novalidate>
+			{include formErrors, form: $form}
+			{include field, control: $form['username']}
+			{include field, control: $form['password']}
+			<div class="field field--checkbox">
+				<input n:name="remember" class="checkbox">
+				<label n:name="remember">Zůstat přihlášen 14 dní</label>
+			</div>
+			<div class="form__actions">
+				<button n:name="send" class="button button--block">Přihlásit se</button>
+			</div>
+		</form>
+
+		<aside n:if="$demoCredentials" class="hint-box">
+			<p class="hint-box__title">Ukázkový přístup</p>
+			<p>Jméno <code>{$demoCredentials->username}</code>, heslo <code>{$demoCredentials->password}</code>.
+				Heslo změníte proměnnou <code>ADMIN_PASSWORD</code> (viz README).</p>
+		</aside>
+	</div>
+</div>

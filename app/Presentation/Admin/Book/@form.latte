@@ -1,0 +1,45 @@
+{define bookForm, Nette\Application\UI\Form $form, array $authorSuggestions, array $genreSuggestions}
+<form n:name="$form" class="form card form--book">
+	{include formErrors, form: $form}
+
+	<div class="form__grid">
+		{include field, control: $form['title'], class: 'form__span-2'}
+		{include field, control: $form['author'], hint: 'Více autorů oddělte čárkou. Nabízíme jména, která už v katalogu jsou.'}
+		{include field, control: $form['publishedYear'], class: 'field--narrow'}
+		{include field, control: $form['genre'], hint: 'Např. román, poezie, sci-fi.'}
+		{include field, control: $form['isbn'], hint: 'ISBN-10 nebo ISBN-13, pomlčky nevadí.'}
+
+		<fieldset class="field form__span-2" data-field>
+			<legend class="field__label">Hodnocení <span class="field__optional">nepovinné</span></legend>
+			<div class="star-input">
+				{foreach $form['rating']->getItems() as $value => $label}
+					<input n:name="rating:$value" n:class="star-input__radio, $value === 0 ? star-input__radio--none">
+					{if $value === 0}
+						<label n:name="rating:$value" class="star-input__none">{$label}</label>
+					{else}
+						<label n:name="rating:$value" class="star-input__star" title="{$label}">
+							<svg aria-hidden="true"><use href="#icon-star"></use></svg>
+							<span class="visually-hidden">{$label}</span>
+						</label>
+					{/if}
+				{/foreach}
+			</div>
+		</fieldset>
+
+		{include field, control: $form['annotation'], class: 'form__span-2', hint: 'Krátký popis děje nebo obsahu. Odstavce oddělte prázdným řádkem.'}
+	</div>
+
+	<datalist id="author-options">
+		<option n:foreach="$authorSuggestions as $author" value="{$author}"></option>
+	</datalist>
+	<datalist id="genre-options">
+		<option n:foreach="$genreSuggestions as $genre" value="{$genre}"></option>
+	</datalist>
+
+	<div class="form__actions">
+		<button n:name="save" class="button">{$form['save']->getCaption()}</button>
+		<button n:ifset="$form['saveAndNew']" n:name="saveAndNew" class="button button--secondary">{$form['saveAndNew']->getCaption()}</button>
+		<a n:href="default" class="button button--ghost">Zrušit</a>
+	</div>
+</form>
+{/define}
