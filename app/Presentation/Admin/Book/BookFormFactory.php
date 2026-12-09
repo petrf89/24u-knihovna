@@ -15,6 +15,7 @@ use Nette\Forms\Controls\TextInput;
 final class BookFormFactory
 {
 	public const NO_RATING = 0;
+	private const ISBN_PATTERN = '(?:\d[\- ]?){9}[\dXx]|(?:\d[\- ]?){12}\d';
 
 
 	public function __construct(
@@ -61,7 +62,7 @@ final class BookFormFactory
 			->setHtmlAttribute('inputmode', 'numeric')
 			->setHtmlAttribute('placeholder', 'např. 978-80-7335-123-4')
 			->addCondition($form::Filled)
-				->addRule($form::Pattern, 'ISBN může obsahovat jen číslice, pomlčky, mezery a znak X.', '[0-9Xx\- ]+')
+				->addRule($form::Pattern, 'ISBN musí mít 10 nebo 13 číslic (pomlčky a mezery nevadí).', self::ISBN_PATTERN)
 				->addRule(
 					static fn (TextInput $input): bool => Isbn::isValid((string) $input->getValue()),
 					'ISBN nemá platný kontrolní součet – zkontrolujte, zda jste ho opsali správně.',

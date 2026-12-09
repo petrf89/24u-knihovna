@@ -70,14 +70,16 @@ final class ImportPresenter extends AdminPresenter
 				return;
 			}
 
-			if (strtolower(pathinfo($file->getUntrustedName(), PATHINFO_EXTENSION)) !== 'json') {
+			$fileName = basename($file->getUntrustedName());
+
+			if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'json') {
 				$form->addError('Nahrajte prosím soubor s příponou .json.');
 
 				return;
 			}
 
 			$this->createPreview(
-				fn (): ImportPreview => $this->importer->preview($file->getContents() ?? '', $file->getSanitizedName()),
+				fn (): ImportPreview => $this->importer->preview($file->getContents() ?? '', $fileName),
 				$form,
 			);
 		};

@@ -72,21 +72,33 @@
 			}
 		};
 
-		document.addEventListener('focusout', (event) => {
-			const element = event.target;
-			if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) {
-				return;
-			}
-			if (!element.form || !element.closest('[data-field]') || element.type === 'radio' || element.type === 'checkbox') {
-				return;
-			}
-			if (element.value === '' && !element.closest('.is-invalid')) {
-				return;
-			}
+		const isValidatedField = (element) => (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)
+			&& element.form
+			&& element.closest('[data-field]')
+			&& element.type !== 'radio'
+			&& element.type !== 'checkbox';
+
+		const validateField = (element) => {
 			Nette.formErrors = [];
 			Nette.validateControl(element);
 			setFieldErrors(element, Nette.formErrors.map((error) => error.message));
 			Nette.formErrors = [];
+		};
+
+		// First check when leaving a filled field; an already shown error is re-checked while typing,
+		// so it disappears before the user reaches the submit button (no layout jump under the cursor).
+		document.addEventListener('focusout', (event) => {
+			const element = event.target;
+			if (isValidatedField(element) && element.value !== '' && !element.closest('.is-invalid')) {
+				validateField(element);
+			}
+		});
+
+		document.addEventListener('input', (event) => {
+			const element = event.target;
+			if (isValidatedField(element) && element.closest('.is-invalid')) {
+				validateField(element);
+			}
 		});
 	};
 
@@ -225,7 +237,7 @@
 			const counter = document.createElement('p');
 			counter.className = 'field__counter';
 			counter.setAttribute('aria-live', 'polite');
-			textarea.insertAdjacentElement('afterend', counter);
+			(textarea.closest('[data-field]') ?? textarea.parentElement).append(counter);
 			const update = () => {
 				const length = textarea.value.length;
 				counter.textContent = `${length.toLocaleString('cs-CZ')} / ${max.toLocaleString('cs-CZ')} znaků`;
