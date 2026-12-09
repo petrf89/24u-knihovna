@@ -62,8 +62,11 @@
 	}
 
 	&__summary {
-		min-height: 1.6rem;
 		margin-bottom: .75rem;
+
+		&:empty {
+			display: none;
+		}
 		color: $color-muted;
 
 		strong {
@@ -126,7 +129,15 @@
 	}
 
 	&__main {
-		width: 45%;
+		width: 44%;
+	}
+
+	td:nth-child(2) {
+		width: 26%;
+	}
+
+	td:nth-child(3) {
+		width: 12%;
 	}
 
 	&__title {
@@ -191,7 +202,9 @@
 			border-radius: $radius-m;
 		}
 
-		td {
+		td,
+		td:nth-child(n) {
+			width: auto;
 			padding: .1rem 0;
 			border: 0;
 		}

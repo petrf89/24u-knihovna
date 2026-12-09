@@ -37,7 +37,9 @@
 			{$paginator->getItemCount()|plural: 'kniha', 'knihy', 'knih'}.
 			<a n:href="default" class="results__reset" data-ajax>Zrušit hledání</a>
 		{elseif $paginator->getPageCount() > 1}
-			Zobrazeno {$paginator->getOffset() + 1}–{$paginator->getOffset() + count($books)} z {$paginator->getItemCount()}.
+			{var $first = $paginator->getOffset() + 1}
+			{var $lastShown = $paginator->getOffset() + count($books)}
+			{if $first === $lastShown}Zobrazena kniha {$first} z {$paginator->getItemCount()}.{else}Zobrazeno {$first}–{$lastShown} z {$paginator->getItemCount()}.{/if}
 		{/if}
 	</p>
 
