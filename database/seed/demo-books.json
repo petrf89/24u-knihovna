@@ -1,0 +1,49 @@
+[
+	{
+		"title": "Saturnin",
+		"author": "Zdeněk Jirotka",
+		"year": 1942,
+		"genre": "humoristický román",
+		"rating": 5,
+		"annotation": "Vypravěč si najme sluhu Saturnina, který vnese do jeho pohodlného života dobrodružství. Vrcholem je pobyt v dědečkově domě u řeky, kam se sjede celá příbuzenská společnost včetně tety Kateřiny a jejího syna Milouše.\n\nLaskavý humor ve stylu anglických románů patří k nejoblíbenějším českým knihám vůbec."
+	},
+	{
+		"title": "R.U.R.",
+		"author": "Karel Čapek",
+		"year": 1920,
+		"genre": "drama",
+		"rating": 4,
+		"annotation": "Drama o továrně na umělé lidi, kteří se nakonec vzbouří proti svým tvůrcům. Hra dala světu slovo robot."
+	},
+	{
+		"title": "Babička",
+		"author": "Božena Němcová",
+		"year": 1855,
+		"genre": "novela",
+		"rating": 4,
+		"annotation": "Idylický obraz venkovského života v Ratibořickém údolí očima dětí a jejich moudré babičky, provázený během celého roku."
+	},
+	{
+		"title": "Osudy dobrého vojáka Švejka za světové války",
+		"author": "Jaroslav Hašek",
+		"year": 1921,
+		"genre": "satirický román",
+		"rating": 5,
+		"annotation": "Pražský obchodník se psy Josef Švejk prochází první světovou válkou s nezlomnou dobromyslností, za kterou nikdo nepozná, zda je idiot, nebo se jím jen dělá."
+	},
+	{
+		"title": "1984",
+		"author": "George Orwell",
+		"year": 1949,
+		"genre": "dystopie",
+		"rating": 5,
+		"annotation": "Winston Smith žije v totalitní Oceánii, kde Velký bratr sleduje každý krok a Ministerstvo pravdy přepisuje minulost. Jeho tichá vzpoura začíná deníkem a láskou k Julii."
+	},
+	{
+		"title": "Malý princ",
+		"author": "Antoine de Saint-Exupéry",
+		"year": 1943,
+		"genre": "novela",
+		"annotation": "Pilot ztroskotaný na Sahaře potká chlapce z malé planetky. Poetický příběh o přátelství, odpovědnosti a o tom, že správně vidíme jen srdcem."
+	}
+]
