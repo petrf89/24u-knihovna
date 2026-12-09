@@ -1,0 +1,38 @@
+{
+	"knihy": [
+		{
+			"nazev": "Bylo nás pět",
+			"autor": "Karel Poláček",
+			"rok_vydani": "1946",
+			"hodnoceni": 5
+		},
+		{
+			"title": "Kniha bez autora",
+			"year": 2001
+		},
+		{
+			"title": "Neznámý rok",
+			"author": "Anonym",
+			"year": "neznámý"
+		},
+		{
+			"title": "Přísné hodnocení",
+			"author": "Testovací Autor",
+			"year": 2010,
+			"rating": 7
+		},
+		{
+			"title": "Špatné ISBN",
+			"author": "Testovací Autor",
+			"year": 2015,
+			"isbn": "978-80-000-0000-1"
+		},
+		"tohle není kniha",
+		{
+			"title": "Dobré znamení",
+			"authors": ["Terry Pratchett", "Neil Gaiman"],
+			"publishedYear": 1990,
+			"description": "Anděl a démon se spojí, aby zabránili konci světa."
+		}
+	]
+}

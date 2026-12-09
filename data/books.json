@@ -1,0 +1,125 @@
+[
+	{
+		"title": "Válka s mloky",
+		"author": "Karel Čapek",
+		"year": 1936,
+		"genre": "sci-fi",
+		"rating": 5,
+		"annotation": "Kapitán van Toch objeví v Indonésii inteligentní mloky a lidstvo je začne využívat jako levnou pracovní sílu. Satirický román o chamtivosti a o tom, kam vede, když si civilizace neumí říct dost."
+	},
+	{
+		"title": "Krakatit",
+		"author": "Karel Čapek",
+		"year": 1924,
+		"genre": "román",
+		"rating": 4,
+		"annotation": "Inženýr Prokop vynalezne nesmírně silnou výbušninu a o jeho objev se začnou ucházet lidé, kteří ji chtějí zneužít."
+	},
+	{
+		"title": "Spalovač mrtvol",
+		"author": "Ladislav Fuks",
+		"year": 1967,
+		"genre": "psychologický román",
+		"rating": 5,
+		"annotation": "Zaměstnanec krematoria pan Kopfrkingl se v době nástupu nacismu mění z laskavého otce rodiny ve vraha. Mrazivá studie manipulace a postupného rozkladu svědomí."
+	},
+	{
+		"title": "Ostře sledované vlaky",
+		"author": "Bohumil Hrabal",
+		"year": 1965,
+		"genre": "novela",
+		"rating": 4,
+		"annotation": "Mladý výpravčí Miloš Hrma na malé stanici za okupace řeší svou nezkušenost, lásku i odvahu."
+	},
+	{
+		"title": "Žert",
+		"author": "Milan Kundera",
+		"year": 1967,
+		"genre": "román",
+		"rating": 4
+	},
+	{
+		"title": "Kytice",
+		"author": "Karel Jaromír Erben",
+		"year": 1853,
+		"genre": "poezie",
+		"rating": 5,
+		"annotation": "Sbírka balad inspirovaných lidovými pověstmi – Polednice, Vodník, Svatební košile a další."
+	},
+	{
+		"title": "Máj",
+		"author": "Karel Hynek Mácha",
+		"year": 1836,
+		"genre": "poezie",
+		"rating": 4,
+		"annotation": "Lyrickoepická báseň o loupežníku Vilémovi, který zabije svého otce, svůdce své milé Jarmily, a čeká na popravu."
+	},
+	{
+		"title": "Hobit aneb Cesta tam a zase zpátky",
+		"author": "J. R. R. Tolkien",
+		"year": 1937,
+		"genre": "fantasy",
+		"rating": 5,
+		"annotation": "Pohodlný hobit Bilbo Pytlík se nechá čarodějem Gandalfem a třinácti trpaslíky přemluvit k výpravě za pokladem, který hlídá drak Šmak."
+	},
+	{
+		"title": "Duna",
+		"author": "Frank Herbert",
+		"year": 1965,
+		"genre": "sci-fi",
+		"rating": 5,
+		"annotation": "Mladý Paul Atreides se na pouštní planetě Arrakis, jediném zdroji vzácného koření, stává vůdcem domorodých Fremenů."
+	},
+	{
+		"title": "Mistr a Markétka",
+		"author": "Michail Bulgakov",
+		"year": 1967,
+		"genre": "román",
+		"rating": 5,
+		"annotation": "Ďábel Woland přijíždí se svou družinou do Moskvy třicátých let. Vedle grotesky se odvíjí příběh Mistra, jeho románu o Pilátovi a lásky Markéty."
+	},
+	{
+		"title": "Sto roků samoty",
+		"author": "Gabriel García Márquez",
+		"year": 1967,
+		"genre": "magický realismus",
+		"rating": 4
+	},
+	{
+		"title": "Stopařův průvodce po Galaxii",
+		"author": "Douglas Adams",
+		"year": 1979,
+		"genre": "sci-fi",
+		"rating": 5,
+		"annotation": "Arthur Dent přežije zničení Země jen díky příteli Fordovi, který je ve skutečnosti mimozemšťan a redaktor slavného průvodce. Nezapomeňte ručník."
+	},
+	{
+		"title": "Jméno růže",
+		"author": "Umberto Eco",
+		"year": 1980,
+		"genre": "detektivní román",
+		"annotation": "Ve středověkém benediktinském klášteře umírají mniši a františkán Vilém z Baskervillu s novicem Adsem pátrají, co se skrývá v klášterní knihovně."
+	},
+	{
+		"title": "Pán much",
+		"author": "William Golding",
+		"year": 1954,
+		"genre": "román",
+		"rating": 4,
+		"annotation": "Skupina chlapců přežije havárii letadla na pustém ostrově. Pokus o vlastní řád se rychle mění v boj o moc a strach."
+	},
+	{
+		"title": "Saturnin",
+		"author": "Zdeněk Jirotka",
+		"year": 1942,
+		"genre": "humoristický román",
+		"rating": 5
+	},
+	{
+		"title": "1984",
+		"author": "George Orwell",
+		"year": 1949,
+		"genre": "dystopie",
+		"rating": 5
+	}
+]
