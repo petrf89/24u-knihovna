@@ -59,6 +59,17 @@ Chybné záznamy ukazuje [`data/books-with-errors.json`](data/books-with-errors.
 - **Kolace `utf8mb4_czech_ci`** kvůli českému řazení.
 - **Bezpečnost:** bcrypt, ochrana proti CSRF, změny jen přes POST, parametrizované SQL.
 
+## FileMaker
+
+Databáze [`filemaker/Knihovna.fmp12`](filemaker/Knihovna.fmp12) (FileMaker Pro 26), otevírá se bez hesla
+účtem `Admin`. Obsahuje tabulky Knihy, Autoři a Žánry s relacemi, rozvržení Seznam knih, Detail knihy,
+Autoři (portál s knihami autora) a Žánry.
+
+- Řazení seznamu kliknutím na záhlaví, druhé kliknutí otočí směr (▲/▼).
+- Nová kniha, smazání s potvrzením, návrat na seznam bez uložení rozpracovaného záznamu.
+- Výběr autora a žánru z rozbalovacího seznamu, validace s českými hláškami.
+- Tisk seznamu knih.
+
 ## Vývoj
 
 ```bash
