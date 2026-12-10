@@ -89,23 +89,30 @@ final class BookRepository
 
     public function findDuplicateId(BookData $book, ?int $exceptId = null): ?int
     {
-        $id = $this->db->fetchSingle(
-            'SELECT id
+        $candidates = $this->db->query(
+            'SELECT id, title, author
             FROM %n
-            WHERE title = %s
-                AND author = %s
-                AND published_year = %i
-                %if AND id != %i %end
-            LIMIT 1',
+            WHERE published_year = %i
+                %if AND id != %i %end',
             self::TABLE,
-            $book->title,
-            $book->author,
             $book->publishedYear,
             $exceptId !== null,
             $exceptId,
         );
 
-        return Convert::toIntOrNull($id);
+        foreach ($candidates as $row) {
+            $key = BookData::key(
+                Convert::toString($row['title']),
+                Convert::toString($row['author']),
+                $book->publishedYear,
+            );
+
+            if ($key === $book->duplicateKey()) {
+                return Convert::toInt($row['id']);
+            }
+        }
+
+        return null;
     }
 
     /**

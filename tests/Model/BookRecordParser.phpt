@@ -30,7 +30,7 @@ test('plain list with English keys', function () use ($parser): void {
 
 test('wrapper object, Czech keys with diacritics, year as string and author list', function () use ($parser): void {
     $records = $parser->parse('{"knihy": [
-        {"nazev": "Bylo nás pět", "autor": "Karel Poláček", "rok_vydání": "1946", "Hodnocení": "4.6"},
+        {"nazev": "Bylo nás pět", "autor": "Karel Poláček", "rok_vydání": "1946", "Hodnocení": "4,6"},
         {"title": "Dobré znamení", "authors": ["Terry Pratchett", "Neil Gaiman"],
         "publishedYear": "1990-05-01"}
     ]}');

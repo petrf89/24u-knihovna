@@ -6,7 +6,6 @@ namespace App\Presentation\Admin\Import;
 
 use App\Model\Book\Import\BookImporter;
 use App\Model\Book\Import\ImportException;
-use App\Model\Book\Import\ImportPreview;
 use App\Model\Book\Import\ImportPreviewStore;
 use App\Model\Book\Import\ImportStatus;
 use App\Presentation\Admin\AdminPresenter;
@@ -52,7 +51,12 @@ final class ImportPresenter extends AdminPresenter
     #[Requires(methods: 'POST', sameOrigin: true)]
     public function handleUseSample(): void
     {
-        $this->createPreview(fn (): ImportPreview => $this->importer->previewSample());
+        try {
+            $this->previews->save($this->importer->previewSample());
+        } catch (ImportException $e) {
+            $this->flashMessage($e->userMessage, self::FLASH_ERROR);
+        }
+        $this->redirect('this');
     }
 
     #[Requires(methods: 'POST', sameOrigin: true)]
@@ -86,10 +90,14 @@ final class ImportPresenter extends AdminPresenter
                 return;
             }
 
-            $this->createPreview(
-                fn (): ImportPreview => $this->importer->preview($file->getContents() ?? '', $fileName),
-                $form,
-            );
+            try {
+                $this->previews->save($this->importer->preview($file->getContents() ?? '', $fileName));
+            } catch (ImportException $e) {
+                $form->addError($e->userMessage);
+
+                return;
+            }
+            $this->redirect('this');
         };
 
         return $form;
@@ -132,28 +140,6 @@ final class ImportPresenter extends AdminPresenter
         };
 
         return $form;
-    }
-
-    /**
-     * @param callable(): ImportPreview $factory
-     */
-    private function createPreview(callable $factory, ?Form $form = null): void
-    {
-        try {
-            $preview = $factory();
-        } catch (ImportException $e) {
-            if ($form !== null) {
-                $form->addError($e->userMessage);
-
-                return;
-            }
-
-            $this->flashMessage($e->userMessage, self::FLASH_ERROR);
-            $this->redirect('this');
-        }
-
-        $this->previews->save($preview);
-        $this->redirect('this');
     }
 
     private function maxFileSizeMb(): int

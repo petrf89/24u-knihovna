@@ -155,6 +155,10 @@ final class BookRecordParser
 
     private function toRating(mixed $value): ?int
     {
+        if (is_string($value)) {
+            $value = str_replace(',', '.', $value);
+        }
+
         if (!is_numeric($value)) {
             return null;
         }

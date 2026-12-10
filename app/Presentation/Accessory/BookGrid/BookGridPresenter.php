@@ -11,7 +11,7 @@ use App\Presentation\Admin\AdminPresenter;
 /** Book list action shared by the catalog and the administration. */
 trait BookGridPresenter
 {
-    private BookQuery $gridQuery;
+    private ?BookQuery $gridQuery = null;
 
     private int $gridPage = 1;
 
@@ -43,7 +43,7 @@ trait BookGridPresenter
     protected function createComponentBookGrid(): BookGrid
     {
         return $this->bookGridFactory->create(
-            $this->gridQuery,
+            $this->gridQuery ?? $this->error(),
             $this->gridPage,
             editable: $this instanceof AdminPresenter,
         );

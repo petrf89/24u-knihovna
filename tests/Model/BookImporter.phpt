@@ -100,3 +100,13 @@ test('failed batch insert leaves the catalog unchanged', function (): void {
     );
     Assert::same(1, $repository->countAll());
 });
+
+test('the form uses the same duplicate rule as the import', function (): void {
+    [, $repository] = createImporter();
+    $same = new BookData('KRAKATIT', 'karel čapek', 1924);
+
+    Assert::same(1, $repository->findDuplicateId($same));
+    Assert::null($repository->findDuplicateId($same, exceptId: 1));
+    Assert::null($repository->findDuplicateId(new BookData('Krakatit', 'Karel Capek', 1924)));
+    Assert::null($repository->findDuplicateId(new BookData('Krakatit', 'Karel Čapek', 1925)));
+});

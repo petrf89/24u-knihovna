@@ -81,7 +81,7 @@ admin:
 form:
 	title: "Název"
 	author: "Autor"
-	authorHint: "Více autorů oddělte čárkou."
+	authorHint: "Vyberte z nabídky, nebo napište nové jméno. Více autorů oddělte čárkou."
 	year: "Rok vydání"
 	yearPlaceholder: "např. %year%"
 	genre: "Žánr"
