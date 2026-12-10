@@ -3,13 +3,11 @@
 
 .import-upload {
 	max-width: 46rem;
-
 	&__sample {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
 		flex-wrap: wrap;
-
 		p {
 			margin: 0;
 			font-size: .9rem;
@@ -28,92 +26,55 @@
 	border: 2px dashed $color-border-strong;
 	border-radius: $radius-l;
 	cursor: pointer;
-	transition: border-color $transition, background $transition;
-
-	&:hover,
-	&.is-dragover {
+	&:hover, &.is-dragover {
 		border-color: $color-accent;
 		background: $color-accent-soft;
 	}
-
-	&:focus-within {
-		@include focus-ring;
-	}
-
+	&:focus-within { @include focus-ring; }
 	&.has-file {
 		border-style: solid;
 		border-color: $color-success;
 		background: $color-success-soft;
 	}
-
 	&__icon {
 		width: 2.5rem;
 		height: 2.5rem;
 		color: $color-accent;
 	}
-
-	&__title {
-		font-weight: 600;
-	}
-
+	&__title { font-weight: 600; }
+	&__button { margin: .35rem 0 .15rem; }
 	&__hint {
 		font-size: .875rem;
 		color: $color-muted;
 	}
-
-	&__input {
-		@include visually-hidden;
-	}
+	&__input { @include visually-hidden; }
 }
 
 .divider {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
 	margin: 1.5rem 0;
+	text-align: center;
 	color: $color-muted;
 	font-size: .875rem;
-
-	&::before,
-	&::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: $color-border;
-	}
 }
 
 .format-help {
 	max-width: 46rem;
 	margin-top: 1.25rem;
-
 	summary {
 		font-weight: 600;
 		cursor: pointer;
 	}
-
-	&[open] summary {
-		margin-bottom: 1rem;
-	}
+	&[open] summary { margin-bottom: 1rem; }
 }
 
-.import-preview {
-	&__head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		margin-bottom: 1rem;
-
-		.section-title {
-			margin: 0;
-		}
-	}
-
-	&__actions {
-		justify-content: flex-start;
-	}
+.import-preview__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+	.section-title { margin: 0; }
 }
 
 .import-filter {
@@ -130,42 +91,16 @@
 }
 
 .import-table {
-	width: 100%;
-	border-collapse: collapse;
 	font-size: .95rem;
-
-	th,
-	td {
-		padding: .6rem .8rem;
-		text-align: left;
-		vertical-align: top;
-		border-bottom: 1px solid $color-border;
-	}
-
-	th.is-numeric,
-	td.is-numeric {
-		text-align: right;
-	}
-
+	td { vertical-align: top; }
 	thead th {
 		position: sticky;
 		top: 0;
 		z-index: 1;
-		font-size: .8rem;
-		text-transform: uppercase;
-		letter-spacing: .04em;
-		color: $color-muted;
 		background: $color-paper;
 	}
-
-	&__row--invalid {
-		background: rgba($color-error-soft, .5);
-	}
-
-	&__row--duplicate {
-		color: $color-muted;
-	}
-
+	&__row--invalid { background: rgba($color-error-soft, .5); }
+	&__row--duplicate { color: $color-muted; }
 	&__messages {
 		margin: .3rem 0 0;
 		padding-left: 1.1rem;

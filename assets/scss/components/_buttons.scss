@@ -17,72 +17,51 @@
 	border: 1px solid $color-accent;
 	border-radius: $radius-m;
 	cursor: pointer;
-	transition: background $transition, border-color $transition, color $transition, transform $transition;
-
 	&:hover {
 		color: #fff;
 		background: $color-accent-dark;
 		border-color: $color-accent-dark;
 	}
-
-	&:active {
-		transform: translateY(1px);
-	}
-
-	&:focus-visible {
-		@include focus-ring;
-	}
-
+	&:focus-visible { @include focus-ring; }
 	&:disabled {
 		opacity: .5;
 		cursor: not-allowed;
-		transform: none;
 	}
-
 	&__icon {
 		width: 1.15rem;
 		height: 1.15rem;
 	}
-
 	&--secondary {
 		color: $color-accent;
 		background: $color-surface;
 		border-color: $color-border-strong;
-
 		&:hover {
 			color: $color-accent-dark;
 			background: $color-accent-soft;
 			border-color: $color-accent;
 		}
 	}
-
 	&--ghost {
 		color: $color-ink;
 		background: transparent;
 		border-color: transparent;
-
 		&:hover {
 			color: $color-ink;
 			background: rgba($color-ink, .06);
 			border-color: transparent;
 		}
 	}
-
 	&--danger {
 		color: $color-error;
 		background: $color-surface;
 		border-color: rgba($color-error, .4);
-
 		&:hover {
-			color: #fff;
-			background: $color-error;
+			color: $color-error;
+			background: $color-error-soft;
 			border-color: $color-error;
 		}
 	}
-
-	&--block {
-		width: 100%;
-	}
+	&--block { width: 100%; }
 }
 
 .icon-button {
@@ -96,22 +75,15 @@
 	border: 1px solid transparent;
 	border-radius: $radius-s;
 	cursor: pointer;
-	transition: background $transition, color $transition;
-
 	svg {
 		width: 1.15rem;
 		height: 1.15rem;
 	}
-
 	&:hover {
 		color: $color-accent;
 		background: $color-accent-soft;
 	}
-
-	&:focus-visible {
-		@include focus-ring;
-	}
-
+	&:focus-visible { @include focus-ring; }
 	&--danger:hover {
 		color: $color-error;
 		background: $color-error-soft;
@@ -125,15 +97,11 @@
 	margin-bottom: 1.25rem;
 	font-weight: 500;
 	text-decoration: none;
-
 	svg {
 		width: 1.1rem;
 		height: 1.1rem;
 	}
-
-	&:hover {
-		text-decoration: underline;
-	}
+	&:hover { text-decoration: underline; }
 }
 
 .chip {
@@ -149,28 +117,17 @@
 	border: 1px solid $color-border-strong;
 	border-radius: 999px;
 	cursor: pointer;
-
 	&__count {
 		font-variant-numeric: tabular-nums;
 		color: $color-muted;
 	}
-
-	&:hover {
-		border-color: $color-accent;
-	}
-
-	&:focus-visible {
-		@include focus-ring;
-	}
-
+	&:hover { border-color: $color-accent; }
+	&:focus-visible { @include focus-ring; }
 	&.is-active {
 		color: #fff;
 		background: $color-ink;
 		border-color: $color-ink;
-
-		.chip__count {
-			color: rgba(#fff, .75);
-		}
+		.chip__count { color: rgba(#fff, .75); }
 	}
 }
 
@@ -186,22 +143,14 @@
 }
 
 .badge {
-	display: inline-block;
-	padding: .1rem .55rem;
-	font-size: .8rem;
-	font-weight: 600;
-	border-radius: $radius-s;
-
 	&--new {
 		color: $color-success;
 		background: $color-success-soft;
 	}
-
 	&--duplicate {
 		color: $color-warning;
 		background: $color-warning-soft;
 	}
-
 	&--invalid {
 		color: $color-error;
 		background: $color-error-soft;

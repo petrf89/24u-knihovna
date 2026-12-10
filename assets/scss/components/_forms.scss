@@ -6,16 +6,9 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.25rem 1.5rem;
-
-		@include below($breakpoint-tablet) {
-			grid-template-columns: minmax(0, 1fr);
-		}
+		@include below($breakpoint-tablet) { grid-template-columns: minmax(0, 1fr); }
 	}
-
-	&__span-2 {
-		grid-column: 1 / -1;
-	}
-
+	&__span-2 { grid-column: 1 / -1; }
 	&__actions {
 		display: flex;
 		align-items: center;
@@ -23,10 +16,7 @@
 		flex-wrap: wrap;
 		margin-top: 1.75rem;
 	}
-
-	&--book {
-		max-width: 52rem;
-	}
+	&--book { max-width: 52rem; }
 }
 
 .field {
@@ -37,23 +27,17 @@
 	margin: 0 0 1.1rem;
 	padding: 0;
 	border: 0;
-
-	.form__grid & {
-		margin-bottom: 0;
-	}
-
+	.form__grid & { margin-bottom: 0; }
 	&__label {
 		font-weight: 600;
 		padding: 0;
 	}
-
 	&__optional {
 		margin-left: .35rem;
 		font-size: .8rem;
 		font-weight: 400;
 		color: $color-muted;
 	}
-
 	&__input {
 		width: 100%;
 		min-height: 2.75rem;
@@ -63,64 +47,34 @@
 		background: $color-surface;
 		border: 1px solid $color-border-strong;
 		border-radius: $radius-s;
-		transition: border-color $transition, box-shadow $transition;
-
-		&:hover {
-			border-color: $color-muted;
-		}
-
 		&:focus {
 			border-color: $color-accent;
 			@include focus-ring;
 		}
 	}
-
 	textarea.field__input {
 		resize: vertical;
 		min-height: 9rem;
 		line-height: 1.55;
 	}
-
-	&--narrow .field__input {
-		max-width: 10rem;
-	}
-
-	&__hint,
-	&__counter {
+	&--narrow .field__input { max-width: 10rem; }
+	&__hint, &__counter {
 		margin: 0;
 		font-size: .85rem;
 		color: $color-muted;
 	}
-
-	&__counter {
-		text-align: right;
-
-		&.is-over {
-			color: $color-error;
-			font-weight: 600;
-		}
-	}
-
+	&__counter { text-align: right; }
 	&__error {
 		margin: 0;
 		font-size: .875rem;
 		font-weight: 500;
 		color: $color-error;
-
-		&:empty {
-			display: none;
-		}
-
-		&::before {
-			content: '⚠ ';
-		}
+		&:empty { display: none; }
 	}
-
 	&.is-invalid .field__input {
 		border-color: $color-error;
 		background: $color-error-soft;
 	}
-
 	&--checkbox {
 		flex-direction: row;
 		align-items: center;
@@ -134,17 +88,12 @@
 	accent-color: $color-accent;
 }
 
-// Rating picker: stars before the checked one are filled (CSS :has), keyboard arrows work natively.
 .star-input {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: .15rem;
-
-	&__radio {
-		@include visually-hidden;
-	}
-
+	&__radio { @include visually-hidden; }
 	&__star {
 		display: inline-grid;
 		place-items: center;
@@ -153,73 +102,37 @@
 		color: $color-star-empty;
 		border-radius: $radius-s;
 		cursor: pointer;
-		transition: color $transition, transform $transition;
-
 		svg {
 			width: 1.9rem;
 			height: 1.9rem;
 			fill: currentColor;
 		}
-
-		&:hover {
-			transform: scale(1.1);
-		}
 	}
-
 	&__none {
 		order: 1;
 		margin-left: .75rem;
-		padding: .25rem .7rem;
+		padding: .25rem .5rem;
 		font-size: .875rem;
 		color: $color-muted;
-		border: 1px dashed $color-border-strong;
-		border-radius: 999px;
+		border-radius: $radius-s;
 		cursor: pointer;
-
-		&:hover {
-			color: $color-ink;
-			border-color: $color-muted;
-		}
 	}
-
-	&__radio:checked + &__star,
-	&__star:has(~ &__radio:checked) {
-		color: $color-star;
-	}
-
+	&__radio:checked + &__star, &__star:has(~ &__radio:checked) { color: $color-star; }
 	&__radio--none:checked + &__none {
 		color: $color-ink;
-		border-style: solid;
-		background: rgba($color-ink, .05);
+		font-weight: 600;
 	}
-
-	&:has(&__star:hover) &__star {
-		color: $color-star-empty;
-	}
-
-	&__star:hover,
-	&__star:has(~ &__star:hover) {
-		color: $color-star !important;
-	}
-
-	&__radio:focus-visible + &__star,
-	&__radio:focus-visible + &__none {
-		@include focus-ring;
-	}
+	&__radio:focus-visible + &__star, &__radio:focus-visible + &__none { @include focus-ring; }
 }
 
 .auth {
 	display: grid;
 	place-items: start center;
 	padding-top: 1.5rem;
-
 	&__card {
 		width: 100%;
 		max-width: 26rem;
-
-		.page-lead {
-			margin-bottom: 1.5rem;
-		}
+		.page-lead { margin-bottom: 1.5rem; }
 	}
 }
 
@@ -229,11 +142,7 @@
 	font-size: .9rem;
 	background: $color-info-soft;
 	border-radius: $radius-m;
-
-	p {
-		margin: 0;
-	}
-
+	p { margin: 0; }
 	&__title {
 		font-weight: 600;
 		color: $color-info;
@@ -246,12 +155,6 @@
 	padding: 1.25rem 1.5rem;
 	border: 1px solid rgba($color-error, .3);
 	border-radius: $radius-l;
-
-	.section-title {
-		color: $color-error;
-	}
-
-	p {
-		color: $color-muted;
-	}
+	.section-title { color: $color-error; }
+	p { color: $color-muted; }
 }
