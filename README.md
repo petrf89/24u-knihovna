@@ -7,7 +7,7 @@ Veřejný katalog knih a administrace. PHP 8.5 (od 8.3), Nette 3, dibi, MariaDB,
 ## Spuštění
 
 ```bash
-git clone <url-repozitáře> knihovna
+git clone https://github.com/petrf89/24u-knihovna.git knihovna
 cd knihovna
 docker compose up --build
 ```
@@ -19,8 +19,9 @@ Databáze, administrátor a šest ukázkových knih vzniknou při startu samy.
 [`data/books.json`](data/books.json) naimportujete v administraci tlačítkem
 **Použít připravený soubor books.json**, vlastní soubor ve stejném formátu nahrajete tamtéž.
 
-Port, přihlašovací údaje a ukázková data lze změnit v `.env` (`APP_PORT`, `ADMIN_USERNAME`,
-`ADMIN_PASSWORD`, `DEMO_DATA`, `APP_DEBUG`). Čistá databáze: `docker compose down -v`.
+Port, přihlašovací údaje a ukázková data lze změnit v nepovinném souboru `.env` v kořeni projektu
+(`APP_PORT`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DEMO_DATA`, `APP_DEBUG`), například když je port
+obsazený: `APP_PORT=8090`. Čistá databáze: `docker compose down -v`.
 
 ## Funkce
 
