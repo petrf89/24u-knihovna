@@ -10,209 +10,154 @@ use App\Model\Book\Import\ImportPreview;
 use App\Model\Book\Import\ImportPreviewStore;
 use App\Model\Book\Import\ImportStatus;
 use App\Presentation\Admin\AdminPresenter;
-use Dibi\UniqueConstraintViolationException;
+use Contributte\Translation\Wrappers\Message;
 use Nette\Application\Attributes\Requires;
 use Nette\Application\UI\Form;
 use Nette\Http\FileUpload;
-use Nette\Http\SessionSection;
 
 final class ImportPresenter extends AdminPresenter
 {
-	private const SESSION_SECTION = 'bookImport';
-	private const SESSION_TOKEN = 'previewToken';
-	private const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    private const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+    public function __construct(
+        private readonly BookImporter $importer,
+        private readonly ImportPreviewStore $previews,
+    ) {
+        parent::__construct();
+    }
 
-	public function __construct(
-		private readonly BookImporter $importer,
-		private readonly ImportPreviewStore $previews,
-	) {
-		parent::__construct();
-	}
+    public function actionDefault(): void
+    {
+        $request = $this->getHttpRequest();
 
+        $postDiscarded = $request->isMethod('POST')
+            && (int) $request->getHeader('Content-Length') > 0
+            && $request->getPost() === []
+            && $request->getFiles() === [];
 
-	public function actionDefault(): void
-	{
-		$request = $this->getHttpRequest();
+        if ($postDiscarded) {
+            $message = new Message('import.error.tooBig', ['max' => $this->maxFileSizeMb()]);
+            $this->flashMessage($message, self::FLASH_ERROR);
+            $this->redirect('this');
+        }
+    }
 
-		$postDiscarded = $request->isMethod('POST')
-			&& (int) $request->getHeader('Content-Length') > 0
-			&& $request->getPost() === []
-			&& $request->getFiles() === [];
+    public function renderDefault(): void
+    {
+        $this->template->preview = $this->previews->load();
+        $this->template->statuses = ImportStatus::cases();
+        $this->template->maxFileSizeMb = $this->maxFileSizeMb();
+    }
 
-		if ($postDiscarded) {
-			$this->flashMessage("Soubor je příliš velký. Nahrajte prosím soubor do {$this->maxFileSizeMb()} MB.", self::FLASH_ERROR);
-			$this->redirect('this');
-		}
-	}
+    #[Requires(methods: 'POST', sameOrigin: true)]
+    public function handleUseSample(): void
+    {
+        $this->createPreview(fn (): ImportPreview => $this->importer->previewSample());
+    }
 
+    #[Requires(methods: 'POST', sameOrigin: true)]
+    public function handleCancel(): void
+    {
+        $this->previews->discard();
+        $this->redirect('this');
+    }
 
-	public function renderDefault(): void
-	{
-		$preview = $this->getPreview();
-		$this->template->preview = $preview;
-		$this->template->statuses = ImportStatus::cases();
-		$this->template->maxFileSizeMb = $this->maxFileSizeMb();
-	}
+    protected function createComponentUploadForm(): Form
+    {
+        $form = new Form();
+        $form->addUpload('file', 'import.upload.file')
+            ->setRequired('import.upload.fileRequired')
+            ->addRule(
+                Form::MaxFileSize,
+                new Message('import.upload.fileTooBig', ['max' => $this->maxFileSizeMb()]),
+                self::MAX_FILE_SIZE,
+            )
+            ->setHtmlAttribute('accept', '.json,application/json');
+        $form->addSubmit('send', 'import.upload.submit');
 
+        $form->onSuccess[] = function (Form $form): void {
+            /** @var FileUpload $file */
+            $file = $form->getValues('array')['file'];
+            $fileName = basename($file->getUntrustedName());
 
-	#[Requires(methods: 'POST', sameOrigin: true)]
-	public function handleUseSample(): void
-	{
-		$this->createPreview(fn (): ImportPreview => $this->importer->previewSample());
-	}
+            if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'json') {
+                $form->addError('import.error.notJson');
 
+                return;
+            }
 
-	#[Requires(methods: 'POST', sameOrigin: true)]
-	public function handleCancel(): void
-	{
-		$this->discardPreview();
-		$this->redirect('this');
-	}
+            $this->createPreview(
+                fn (): ImportPreview => $this->importer->preview($file->getContents() ?? '', $fileName),
+                $form,
+            );
+        };
 
+        return $form;
+    }
 
-	protected function createComponentUploadForm(): Form
-	{
-		$form = new Form();
-		$form->addUpload('file', 'Soubor JSON')
-			->setRequired('Vyberte soubor s knihami.')
-			->addRule($form::MaxFileSize, 'Soubor může mít nejvýše %d bajtů.', self::MAX_FILE_SIZE)
-			->setHtmlAttribute('accept', '.json,application/json');
-		$form->addSubmit('send', 'Načíst a zkontrolovat');
+    protected function createComponentConfirmForm(): Form
+    {
+        $form = new Form();
+        $form->addHidden('token', $this->previews->token());
+        $form->addSubmit('import', 'import.preview.submit');
 
-		$form->onSuccess[] = function (Form $form, array $values): void {
-			$file = $values['file'];
+        $form->onSuccess[] = function (Form $form): void {
+            $token = $this->previews->token();
 
-			if (!$file instanceof FileUpload || !$file->isOk()) {
-				$form->addError('Soubor se nepodařilo nahrát. Zkuste to prosím znovu.');
+            if ($token !== null && $form->getValues('array')['token'] !== $token) {
+                $this->flashMessage('import.flash.otherTab', self::FLASH_INFO);
+                $this->redirect('this');
+            }
 
-				return;
-			}
+            $preview = $this->previews->load();
 
-			$fileName = basename($file->getUntrustedName());
+            if ($preview === null) {
+                $this->flashMessage('import.flash.expired', self::FLASH_INFO);
+                $this->redirect('this');
+            }
 
-			if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'json') {
-				$form->addError('Nahrajte prosím soubor s příponou .json.');
+            $imported = $this->importer->import($preview);
+            $skipped = count($preview->rows) - $imported;
+            $this->previews->discard();
 
-				return;
-			}
+            $this->flashMessage(
+                new Message('import.flash.imported', $imported, ['file' => $preview->fileName]),
+                self::FLASH_SUCCESS,
+            );
 
-			$this->createPreview(
-				fn (): ImportPreview => $this->importer->preview($file->getContents() ?? '', $fileName),
-				$form,
-			);
-		};
+            if ($skipped > 0) {
+                $this->flashMessage(new Message('import.flash.skipped', $skipped), self::FLASH_INFO);
+            }
+            $this->redirect(':Admin:Book:default');
+        };
 
-		return $form;
-	}
+        return $form;
+    }
 
+    /**
+     * @param callable(): ImportPreview $factory
+     */
+    private function createPreview(callable $factory, ?Form $form = null): void
+    {
+        try {
+            $preview = $factory();
+        } catch (ImportException $e) {
+            if ($form !== null) {
+                $form->addError($e->userMessage);
 
-	protected function createComponentConfirmForm(): Form
-	{
-		$form = new Form();
-		$form->addHidden('token', $this->previewToken());
-		$form->addSubmit('import', 'Importovat');
+                return;
+            }
 
-		$form->onSuccess[] = function (Form $form, array $values): void {
-			$token = $this->previewToken();
+            $this->flashMessage($e->userMessage, self::FLASH_ERROR);
+            $this->redirect('this');
+        }
 
-			if ($token === null || $values['token'] !== $token) {
-				$this->flashMessage('Mezitím jste načetli jiný soubor (třeba v jiné záložce). Zkontrolujte prosím aktuální náhled.', self::FLASH_INFO);
-				$this->redirect('this');
-			}
+        $this->previews->save($preview);
+        $this->redirect('this');
+    }
 
-			$preview = $this->previews->load($token);
-
-			if ($preview === null) {
-				$this->flashMessage('Náhled importu vypršel. Načtěte soubor prosím znovu.', self::FLASH_INFO);
-				$this->redirect('this');
-			}
-
-			try {
-				$imported = $this->importer->import($preview);
-			} catch (UniqueConstraintViolationException) {
-				$this->flashMessage('Během importu někdo přidal knihu se stejným ISBN. Zkontrolujte prosím náhled a import spusťte znovu.', self::FLASH_ERROR);
-				$this->previews->save($this->importer->refresh($preview), $token);
-				$this->redirect('this');
-			}
-
-			$skipped = count($preview->rows) - $imported;
-			$this->discardPreview();
-
-			$message = "Soubor {$preview->fileName}: importováno {$imported}.";
-
-			if ($skipped > 0) {
-				$message .= " Přeskočeno: {$skipped} (duplicity nebo chyby).";
-			}
-
-			$this->flashMessage($message, self::FLASH_SUCCESS);
-			$this->redirect(':Admin:Book:default');
-		};
-
-		return $form;
-	}
-
-
-	/**
-	 * @param callable(): ImportPreview $factory
-	 */
-	private function createPreview(callable $factory, ?Form $form = null): void
-	{
-		try {
-			$preview = $factory();
-		} catch (ImportException $e) {
-			if ($form !== null) {
-				$form->addError($e->getMessage());
-
-				return;
-			}
-
-			$this->flashMessage($e->getMessage(), self::FLASH_ERROR);
-			$this->redirect('this');
-		}
-
-		$this->discardPreview();
-		$this->session()->set(self::SESSION_TOKEN, $this->previews->save($preview));
-		$this->redirect('this');
-	}
-
-
-	private function getPreview(): ?ImportPreview
-	{
-		$token = $this->previewToken();
-
-		return $token === null ? null : $this->previews->load($token);
-	}
-
-
-	private function previewToken(): ?string
-	{
-		$token = $this->session()->get(self::SESSION_TOKEN);
-
-		return is_string($token) ? $token : null;
-	}
-
-
-	private function discardPreview(): void
-	{
-		$token = $this->previewToken();
-
-		if ($token !== null) {
-			$this->previews->delete($token);
-		}
-
-		$this->session()->remove();
-	}
-
-
-	private function maxFileSizeMb(): int
-	{
-		return intdiv(self::MAX_FILE_SIZE, 1024 * 1024);
-	}
-
-
-	private function session(): SessionSection
-	{
-		return $this->getSession(self::SESSION_SECTION);
-	}
+    private function maxFileSizeMb(): int
+    {
+        return intdiv(self::MAX_FILE_SIZE, 1024 * 1024);
+    }
 }

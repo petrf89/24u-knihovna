@@ -1,0 +1,130 @@
+{import '../../@components.latte'}
+
+<form action="{plink default}" method="get" class="search" role="search" data-live-search>
+	<label for="search-input" class="search__label">{_book.grid.searchLabel}</label>
+	<div class="search__row">
+		<div class="search__field">
+			<svg class="search__icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+			<input type="search" id="search-input" name="q" value="{$query->search}" class="field__input search__input"
+				placeholder="{_book.grid.searchPlaceholder}" autocomplete="off" aria-describedby="search-hint">
+		</div>
+		<button type="submit" class="button">{_book.grid.search}</button>
+	</div>
+	<p id="search-hint" class="search__hint">{_book.grid.searchHint}</p>
+	{foreach $query->linkParameters() as $name => $value}
+		<input n:if="$name !== 'q' && $value !== null" type="hidden" name="{$name}" value="{$value}">
+	{/foreach}
+</form>
+
+<div n:snippet="results" class="results" data-live-results>
+	<div class="results__bar">
+		<p class="results__summary" role="status">
+			{if $query->isFiltered()}
+				{_book.grid.found, $paginator->getItemCount(), ['search' => $query->search]}
+				<a href="{plink default}" class="results__reset" data-ajax>{_book.grid.resetSearch}</a>
+			{elseif $paginator->getPageCount() > 1}
+				{var $first = $paginator->getOffset() + 1}
+				{var $lastShown = $paginator->getOffset() + count($books)}
+				{if $first === $lastShown}
+					{_book.grid.showingOne, ['first' => $first, 'total' => $paginator->getItemCount()]}
+				{else}
+					{_book.grid.showingRange, ['first' => $first, 'last' => $lastShown, 'total' => $paginator->getItemCount()]}
+				{/if}
+			{/if}
+		</p>
+		<a n:if="!$editable && $books" href="{plink print, ...$query->linkParameters()}" class="button button--secondary results__print">
+			<svg class="button__icon" aria-hidden="true"><use href="#icon-print"></use></svg>
+			{_book.catalog.print}
+		</a>
+	</div>
+
+	{if $books}
+		<table n:class="book-table, $editable ? book-table--admin">
+			<caption class="visually-hidden">{_book.grid.caption, ['column' => ($query->sort->label()|translate)]}</caption>
+			<thead>
+				<tr>
+					{foreach $sortColumns as $column}
+						{include sortHeader, column: $column, query: $query, class: $column === App\Model\Book\BookSort::Year ? 'is-numeric' : ''}
+					{/foreach}
+					<th n:if="$editable" scope="col"><span class="visually-hidden">{_book.column.actions}</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr n:foreach="$books as $book" class="book-table__row" n:attr="data-row-link: $editable ? null : true">
+					<td class="book-table__main">
+						<a href="{plink $editable ? edit : detail, $book->id}" class="book-table__title" data-row-target>{$book->title}</a>
+						<span n:if="$book->genre" class="tag">{$book->genre}</span>
+					</td>
+					<td data-label="{_book.column.author}">{$book->author}</td>
+					<td data-label="{_book.column.year}" class="is-numeric">{$book->publishedYear}</td>
+					<td data-label="{_book.column.rating}">{include rating, rating: $book->rating, size: 'small'}</td>
+					<td n:if="$editable" class="book-table__actions">
+						<a href="{plink edit $book->id}" class="icon-button" title="{_book.grid.edit}">
+							<svg aria-hidden="true"><use href="#icon-edit"></use></svg>
+							<span class="visually-hidden">{_book.grid.editBook, ['title' => $book->title]}</span>
+						</a>
+						<form action="{plink delete! $book->id}" method="post" data-confirm="{_book.grid.confirmDelete, ['title' => $book->title]}">
+							<button type="submit" class="icon-button icon-button--danger" title="{_book.grid.delete}">
+								<svg aria-hidden="true"><use href="#icon-trash"></use></svg>
+								<span class="visually-hidden">{_book.grid.deleteBook, ['title' => $book->title]}</span>
+							</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		{include pagination, paginator: $paginator, parameters: $query->linkParameters()}
+	{elseif $query->isFiltered()}
+		<div class="empty-state">
+			<p class="empty-state__title">{_book.grid.noMatch, ['search' => $query->search]}</p>
+			<p>{_book.grid.noMatchHint} <a href="{plink default}" data-ajax>{_book.grid.showAll}</a></p>
+		</div>
+	{else}
+		<div class="empty-state">
+			<svg class="empty-state__icon" aria-hidden="true"><use href="#icon-book"></use></svg>
+			<p class="empty-state__title">{_book.grid.empty}</p>
+			<p>
+				<a href="{plink :Admin:Book:add}">{_book.grid.addFirst}</a> {_book.grid.or}
+				<a href="{plink :Admin:Import:default}">{_book.grid.importFile}</a>
+			</p>
+		</div>
+	{/if}
+</div>
+
+
+{define sortHeader, App\Model\Book\BookSort $column, App\Model\Book\BookQuery $query, string $class = ''}
+	{var $isActive = $column === $query->sort}
+	<th scope="col" n:class="$class" n:attr="aria-sort: $isActive ? ($query->descending ? 'descending' : 'ascending') : null">
+		<a href="{plink default, ...$query->sortLinkParameters($column)}" n:class="sort-link, $isActive ? is-active" data-ajax>
+			{_$column->label()}
+			<span class="sort-link__icon" aria-hidden="true">{if !$isActive}↕{elseif $query->descending}↓{else}↑{/if}</span>
+			<span class="visually-hidden">{_$isActive ? ($query->descending ? 'book.grid.sortedDesc' : 'book.grid.sortedAsc') : 'book.grid.sortHint'}</span>
+		</a>
+	</th>
+{/define}
+
+
+{define pagination, Nette\Utils\Paginator $paginator, array $parameters}
+	<nav n:if="$paginator->getPageCount() > 1" class="pagination" aria-label="{_book.grid.pagination}">
+		{var $page = $paginator->getPage()}
+		{var $last = $paginator->getLastPage()}
+		<a n:if="!$paginator->isFirst()" href="{plink default, ...$parameters, page: $page > 2 ? $page - 1 : null}" class="pagination__item pagination__item--step" rel="prev" data-ajax>{_book.grid.previous}</a>
+		<ul class="pagination__pages">
+			{var $gap = false}
+			{for $p = 1; $p <= $last; $p++}
+				{if $p === 1 || $p === $last || abs($p - $page) <= 1}
+					{var $gap = false}
+					<li>
+						<a n:if="$p !== $page" href="{plink default, ...$parameters, page: $p > 1 ? $p : null}" class="pagination__item" aria-label="{_book.grid.page, ['page' => $p]}" data-ajax>{$p}</a>
+						<span n:if="$p === $page" class="pagination__item is-current" aria-current="page">{$p}</span>
+					</li>
+				{elseif !$gap}
+					{var $gap = true}
+					<li class="pagination__gap" aria-hidden="true">…</li>
+				{/if}
+			{/for}
+		</ul>
+		<a n:if="!$paginator->isLast()" href="{plink default, ...$parameters, page: $page + 1}" class="pagination__item pagination__item--step" rel="next" data-ajax>{_book.grid.next}</a>
+	</nav>
+{/define}

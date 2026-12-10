@@ -20,7 +20,7 @@ session:
 
 forms:
 	messages:
-		'Nette\Forms\Controls\UploadControl::Valid': 'Soubor se nepodařilo nahrát – je možná větší než 5 MB. Zkuste to prosím znovu.'
+		'Nette\Forms\Controls\UploadControl::Valid': app.form.uploadFailed
 
 
 http:
@@ -31,6 +31,17 @@ http:
 
 extensions:
 	dibi: Dibi\Bridges\Nette\DibiExtension3
+	translation: Contributte\Translation\DI\TranslationExtension
+
+
+translation:
+	locales:
+		whitelist: [cs]
+		default: cs
+		fallback: [cs]
+	dirs:
+		- %appDir%/lang
+	returnOriginalMessage: true
 
 
 dibi:

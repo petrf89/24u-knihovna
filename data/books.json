@@ -32,13 +32,6 @@
 		"annotation": "Mladý železniční praktikant Miloš Hrma na malé stanici za okupace řeší svou nezkušenost, lásku i odvahu."
 	},
 	{
-		"title": "Žert",
-		"author": "Milan Kundera",
-		"year": 1967,
-		"genre": "román",
-		"rating": 4
-	},
-	{
 		"title": "Kytice",
 		"author": "Karel Jaromír Erben",
 		"year": 1853,
@@ -63,29 +56,6 @@
 		"annotation": "Pohodlný hobit Bilbo Pytlík se nechá čarodějem Gandalfem a třinácti trpaslíky přemluvit k výpravě za pokladem, který hlídá drak Šmak."
 	},
 	{
-		"title": "Duna",
-		"author": "Frank Herbert",
-		"year": 1965,
-		"genre": "sci-fi",
-		"rating": 5,
-		"annotation": "Mladý Paul Atreides se na pouštní planetě Arrakis, jediném zdroji vzácného koření, stává vůdcem domorodých Fremenů."
-	},
-	{
-		"title": "Mistr a Markétka",
-		"author": "Michail Bulgakov",
-		"year": 1967,
-		"genre": "román",
-		"rating": 5,
-		"annotation": "Ďábel Woland přijíždí se svou družinou do Moskvy třicátých let. Vedle grotesky se odvíjí příběh Mistra, jeho románu o Pilátovi a lásky Markéty."
-	},
-	{
-		"title": "Sto roků samoty",
-		"author": "Gabriel García Márquez",
-		"year": 1967,
-		"genre": "magický realismus",
-		"rating": 4
-	},
-	{
 		"title": "Stopařův průvodce po Galaxii",
 		"author": "Douglas Adams",
 		"year": 1979,
@@ -101,12 +71,59 @@
 		"annotation": "Ve středověkém benediktinském klášteře umírají mniši a františkán Vilém z Baskervillu s novicem Adsem pátrají, co se skrývá v klášterní knihovně."
 	},
 	{
-		"title": "Pán much",
-		"author": "William Golding",
-		"year": 1954,
-		"genre": "román",
+		"title": "Vinnetou",
+		"author": "Karl May",
+		"year": 1893,
+		"genre": "dobrodružný román",
+		"rating": 5,
+		"annotation": "Mladý Němec přijede na Divoký západ jako zeměměřič stavby železnice. Pro svou sílu dostane přezdívku Old Shatterhand, získá si respekt apačského náčelníka Vinnetoua a stane se jeho pokrevním bratrem."
+	},
+	{
+		"title": "Tři mušketýři",
+		"author": "Alexandre Dumas",
+		"year": 1844,
+		"genre": "dobrodružný román",
+		"rating": 5,
+		"annotation": "Mladý Gaskoněc d'Artagnan přijede do Paříže, spřátelí se s mušketýry Athosem, Porthosem a Aramisem a společně čelí intrikám kardinála Richelieua a záhadné Milady."
+	},
+	{
+		"title": "Robinson Crusoe",
+		"author": "Daniel Defoe",
+		"year": 1719,
+		"genre": "dobrodružný román",
 		"rating": 4,
-		"annotation": "Skupina chlapců přežije havárii letadla na pustém ostrově. Pokus o vlastní řád se rychle mění v boj o moc a strach."
+		"annotation": "Námořník Robinson ztroskotá a dlouhých 28 let přežívá na pustém ostrově. Postaví si obydlí, chová kozy a zachrání domorodce, kterému dá jméno Pátek."
+	},
+	{
+		"title": "Drákula",
+		"author": "Bram Stoker",
+		"year": 1897,
+		"genre": "hororový román",
+		"rating": 4,
+		"annotation": "Mladý advokát Jonathan Harker cestuje do Transylvánie za hrabětem Drákulou, který se chystá přesídlit do Anglie. Román složený z dopisů a deníků stvořil nejslavnějšího upíra literatury."
+	},
+	{
+		"title": "Pes baskervillský",
+		"author": "Arthur Conan Doyle",
+		"year": 1902,
+		"genre": "detektivka",
+		"rating": 5,
+		"annotation": "Sherlock Holmes a doktor Watson vyšetřují smrt sira Charlese Baskervilla, kterého podle rodové legendy pronásleduje přízračný pes z dartmoorských blat."
+	},
+	{
+		"title": "Vražda v Orient expresu",
+		"author": "Agatha Christie",
+		"year": 1934,
+		"genre": "detektivka",
+		"rating": 5
+	},
+	{
+		"title": "Harry Potter a Kámen mudrců",
+		"author": "J. K. Rowlingová",
+		"year": 1997,
+		"genre": "fantasy",
+		"rating": 5,
+		"annotation": "Jedenáctiletý Harry Potter se dozví, že je čaroděj, a nastoupí do Školy čar a kouzel v Bradavicích. S přáteli Ronem a Hermionou tam odhalí, kdo se snaží zmocnit kamene mudrců."
 	},
 	{
 		"title": "Saturnin",

@@ -4,59 +4,43 @@ declare(strict_types=1);
 
 namespace App\Presentation\Accessory;
 
-use DateTimeInterface;
 use Latte\Extension;
 
 final class LatteExtension extends Extension
 {
-	public function __construct(
-		private readonly string $wwwDir,
-	) {
-	}
+    public function __construct(
+        private readonly string $wwwDir,
+    ) {
+    }
 
+    public function getFilters(): array
+    {
+        return [
+            'paragraphs' => self::paragraphs(...),
+        ];
+    }
 
-	public function getFilters(): array
-	{
-		return [
-			'plural' => self::plural(...),
-			'czechDate' => self::czechDate(...),
-		];
-	}
+    public function getFunctions(): array
+    {
+        return [
+            'asset' => $this->asset(...),
+        ];
+    }
 
+    /**
+     * @return list<string>
+     */
+    public static function paragraphs(?string $text): array
+    {
+        $paragraphs = preg_split('/\R{2,}/', trim((string) $text)) ?: [];
 
-	public function getFunctions(): array
-	{
-		return [
-			'asset' => $this->asset(...),
-		];
-	}
+        return array_values(array_filter(array_map(trim(...), $paragraphs), static fn (string $p): bool => $p !== ''));
+    }
 
+    public function asset(string $path): string
+    {
+        $mtime = @filemtime("{$this->wwwDir}/{$path}");
 
-	/**
-	 * Czech plural forms: 1 kniha, 2–4 knihy, 0 and 5+ knih.
-	 */
-	public static function plural(int $count, string $one, string $few, string $many): string
-	{
-		$form = match (true) {
-			$count === 1 => $one,
-			$count >= 2 && $count <= 4 => $few,
-			default => $many,
-		};
-
-		return "{$count} {$form}";
-	}
-
-
-	public static function czechDate(DateTimeInterface $date, bool $withTime = false): string
-	{
-		return $date->format($withTime ? 'j. n. Y H:i' : 'j. n. Y');
-	}
-
-
-	public function asset(string $path): string
-	{
-		$mtime = @filemtime("{$this->wwwDir}/{$path}");
-
-		return $mtime === false ? $path : "{$path}?v={$mtime}";
-	}
+        return $mtime === false ? $path : "{$path}?v={$mtime}";
+    }
 }

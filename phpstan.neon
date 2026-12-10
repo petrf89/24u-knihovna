@@ -3,7 +3,10 @@ includes:
 	- vendor/phpstan/phpstan-nette/rules.neon
 
 parameters:
-	level: 8
+	level: max
+	phpVersion:
+		min: 80300
+		max: 80599
 	paths:
 		- app
 		- bin

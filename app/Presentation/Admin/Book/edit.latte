@@ -1,26 +1,26 @@
 {import '@form.latte'}
-{block title}Upravit: {$book->title}{/block}
+{block title}{_book.admin.editPageTitle, ['title' => $book->title]}{/block}
 
 {block content}
 <div class="page-head">
 	<div>
-		<h1 class="page-title">Upravit knihu</h1>
-		<p class="page-lead">{$book->title} · přidána {$book->createdAt|czechDate}</p>
+		<h1 class="page-title">{_book.admin.editTitle}</h1>
+		<p class="page-lead">{$book->title} · {_book.admin.addedOn, ['date' => ($book->createdAt|date: 'j. n. Y')]}</p>
 	</div>
 	<div class="page-head__actions">
-		<a n:href=":Front:Book:detail $book->id" class="button button--ghost">Zobrazit v katalogu</a>
+		<a n:href=":Front:Book:detail $book->id" class="button button--ghost">{_book.admin.showInCatalog}</a>
 	</div>
 </div>
 
 {include bookForm, form: $control['bookForm'], authorSuggestions: $authorSuggestions, genreSuggestions: $genreSuggestions}
 
 <section class="danger-zone" aria-labelledby="danger-title">
-	<h2 id="danger-title" class="section-title">Smazat knihu</h2>
-	<p>Kniha zmizí z veřejného katalogu. Akci nelze vrátit.</p>
-	<form action="{link delete! $book->id}" method="post" data-confirm="Opravdu smazat knihu „{$book->title}“?">
+	<h2 id="danger-title" class="section-title">{_book.admin.deleteTitle}</h2>
+	<p>{_book.admin.deleteText}</p>
+	<form action="{link delete! $book->id}" method="post" data-confirm="{_book.grid.confirmDelete, ['title' => $book->title]}">
 		<button type="submit" class="button button--danger">
 			<svg class="button__icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
-			Smazat knihu
+			{_book.admin.delete}
 		</button>
 	</form>
 </section>

@@ -4,29 +4,29 @@
 
 	<div class="form__grid">
 		{include field, control: $form['title'], class: 'form__span-2'}
-		{include field, control: $form['author'], hint: 'Více autorů oddělte čárkou. Nabízíme jména, která už v katalogu jsou.'}
+		{include field, control: $form['author'], hint: 'book.form.authorHint'}
 		{include field, control: $form['publishedYear'], class: 'field--narrow'}
-		{include field, control: $form['genre'], hint: 'Např. román, poezie, sci-fi.'}
-		{include field, control: $form['isbn'], hint: 'ISBN-10 nebo ISBN-13, pomlčky nevadí.'}
+		{include field, control: $form['genre'], hint: 'book.form.genreHint'}
+		{include field, control: $form['isbn']}
 
 		<fieldset class="field form__span-2" data-field>
-			<legend class="field__label">Hodnocení <span class="field__optional">nepovinné</span></legend>
+			<legend class="field__label">{_book.form.rating} <span class="field__optional">{_app.form.optional}</span></legend>
 			<div class="star-input">
 				{foreach $form['rating']->getItems() as $value => $label}
 					<input n:name="rating:$value" n:class="star-input__radio, $value === 0 ? star-input__radio--none">
 					{if $value === 0}
-						<label n:name="rating:$value" class="star-input__none">{$label}</label>
+						<label n:name="rating:$value" class="star-input__none">{_$label}</label>
 					{else}
-						<label n:name="rating:$value" class="star-input__star" title="{$label}">
+						<label n:name="rating:$value" class="star-input__star" title="{_$label}">
 							<svg aria-hidden="true"><use href="#icon-star"></use></svg>
-							<span class="visually-hidden">{$label}</span>
+							<span class="visually-hidden">{_$label}</span>
 						</label>
 					{/if}
 				{/foreach}
 			</div>
 		</fieldset>
 
-		{include field, control: $form['annotation'], class: 'form__span-2', hint: 'Krátký popis děje nebo obsahu. Odstavce oddělte prázdným řádkem.'}
+		{include field, control: $form['annotation'], class: 'form__span-2', hint: 'book.form.annotationHint', counterUnit: 'book.form.characters'}
 	</div>
 
 	<datalist id="author-options">
@@ -37,9 +37,9 @@
 	</datalist>
 
 	<div class="form__actions">
-		<button n:name="save" class="button">{$form['save']->getCaption()}</button>
-		<button n:ifset="$form['saveAndNew']" n:name="saveAndNew" class="button button--secondary">{$form['saveAndNew']->getCaption()}</button>
-		<a n:href="default" class="button button--ghost">Zrušit</a>
+		<button n:name="save" class="button">{_$form['save']->getCaption()}</button>
+		<button n:ifset="$form['saveAndNew']" n:name="saveAndNew" class="button button--secondary">{_$form['saveAndNew']->getCaption()}</button>
+		<a n:href="default" class="button button--ghost">{_app.form.cancel}</a>
 	</div>
 </form>
 {/define}

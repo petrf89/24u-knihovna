@@ -18,9 +18,9 @@
 
 {define rating, ?int $rating, string $size = 'normal'}
 	{if $rating === null}
-		<span class="rating rating--none">bez hodnocení</span>
+		<span class="rating rating--none">{_app.rating.none}</span>
 	{else}
-		<span class="rating rating--{$size}" role="img" aria-label="Hodnocení {$rating} z 5">
+		<span class="rating rating--{$size}" role="img" aria-label="{_app.rating.label, ['rating' => $rating, 'max' => 5]}">
 			{for $i = 1; $i <= 5; $i++}
 				<svg n:class="rating__star, $i <= $rating ? is-filled" aria-hidden="true"><use href="#icon-star"></use></svg>
 			{/for}
@@ -29,53 +29,16 @@
 {/define}
 
 
-{define sortHeader, App\Model\Book\BookSort $column, App\Model\Book\BookQuery $query, string $destination, string $class = ''}
-	{var $isActive = $column === $query->sort}
-	<th scope="col" n:class="$class" n:attr="aria-sort: $isActive ? ($query->descending ? 'descending' : 'ascending') : null">
-		<a n:href="$destination, ...$query->sortLinkParameters($column)" n:class="sort-link, $isActive ? is-active" data-ajax>
-			{$column->label()}
-			<span class="sort-link__icon" aria-hidden="true">{if !$isActive}↕{elseif $query->descending}↓{else}↑{/if}</span>
-			<span class="visually-hidden">{if $isActive}(seřazeno {$query->descending ? 'sestupně' : 'vzestupně'}, kliknutím obrátíte){else}(kliknutím seřadíte){/if}</span>
-		</a>
-	</th>
-{/define}
-
-
-{define pagination, Nette\Utils\Paginator $paginator, array $parameters, string $destination}
-	<nav n:if="$paginator->getPageCount() > 1" class="pagination" aria-label="Stránkování">
-		{var $page = $paginator->getPage()}
-		{var $last = $paginator->getLastPage()}
-		<a n:if="!$paginator->isFirst()" n:href="$destination, ...$parameters, strana: $page > 2 ? $page - 1 : null" class="pagination__item pagination__item--step" rel="prev" data-ajax>← Předchozí</a>
-		<ul class="pagination__pages">
-			{var $gap = false}
-			{for $p = 1; $p <= $last; $p++}
-				{if $p === 1 || $p === $last || abs($p - $page) <= 1}
-					{var $gap = false}
-					<li>
-						<a n:if="$p !== $page" n:href="$destination, ...$parameters, strana: $p > 1 ? $p : null" class="pagination__item" aria-label="Strana {$p}" data-ajax>{$p}</a>
-						<span n:if="$p === $page" class="pagination__item is-current" aria-current="page">{$p}</span>
-					</li>
-				{elseif !$gap}
-					{var $gap = true}
-					<li class="pagination__gap" aria-hidden="true">…</li>
-				{/if}
-			{/for}
-		</ul>
-		<a n:if="!$paginator->isLast()" n:href="$destination, ...$parameters, strana: $page + 1" class="pagination__item pagination__item--step" rel="next" data-ajax>Další →</a>
-	</nav>
-{/define}
-
-
-{define field, Nette\Forms\Controls\BaseControl $control, string $hint = '', string $class = ''}
+{define field, Nette\Forms\Controls\BaseControl $control, string $hint = '', string $class = '', ?string $counterUnit = null}
 	{var $id = $control->getHtmlId()}
 	{var $describedBy = trim(($hint !== '' ? "{$id}-hint " : '') . "{$id}-error")}
 	<div n:class="field, $class, $control->hasErrors() ? is-invalid" data-field>
 		<label for="{$id}" class="field__label">
-			{$control->getCaption()}
-			<span n:if="!$control->isRequired()" class="field__optional">nepovinné</span>
+			{_$control->getCaption()}
+			<span n:if="!$control->isRequired()" class="field__optional">{_app.form.optional}</span>
 		</label>
-		{input $control, class: 'field__input', aria-describedby: $describedBy, aria-invalid: $control->hasErrors() ? 'true' : null}
-		<p n:if="$hint !== ''" id="{$id}-hint" class="field__hint">{$hint}</p>
+		{input $control, class: 'field__input', aria-describedby: $describedBy, aria-invalid: $control->hasErrors() ? 'true' : null, data-counter-unit: $counterUnit ? ($counterUnit|translate) : null}
+		<p n:if="$hint !== ''" id="{$id}-hint" class="field__hint">{_$hint}</p>
 		<p id="{$id}-error" class="field__error" data-field-error>{foreach $control->getErrors() as $error}{$error}{sep} {/sep}{/foreach}</p>
 	</div>
 {/define}

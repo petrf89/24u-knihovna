@@ -1,15 +1,15 @@
-{block title}{$httpCode === 404 ? 'Stránka nenalezena' : 'Chyba požadavku'}{/block}
+{block title}{_$httpCode === 404 ? 'app.error.notFoundTitle' : 'app.error.requestTitle'}{/block}
 
 {block content}
 <div class="empty-state empty-state--page">
 	<p class="empty-state__code">{$httpCode}</p>
 	{if $httpCode === 404}
-		<h1 class="page-title">Tuhle stránku jsme nenašli</h1>
-		<p>Odkaz je možná neplatný, nebo stránka (kniha) z katalogu mezitím zmizela.</p>
+		<h1 class="page-title">{_app.error.notFound}</h1>
+		<p>{_app.error.notFoundText}</p>
 	{elseif $httpCode === 403}
-		<h1 class="page-title">Sem nemáte přístup</h1>
+		<h1 class="page-title">{_app.error.forbidden}</h1>
 	{else}
-		<h1 class="page-title">Požadavek se nepodařilo zpracovat</h1>
+		<h1 class="page-title">{_app.error.failed}</h1>
 	{/if}
-	<p><a n:href=":Front:Book:default" class="button">Přejít do katalogu</a></p>
+	<p><a n:href=":Front:Book:default" class="button">{_app.error.toCatalog}</a></p>
 </div>

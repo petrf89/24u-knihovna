@@ -1,0 +1,24 @@
+title: "Přihlášení"
+heading: "Přihlášení do administrace"
+lead: "Správa katalogu: přidávání, úpravy a import knih."
+
+form:
+	username: "Uživatelské jméno"
+	usernameRequired: "Vyplňte uživatelské jméno."
+	password: "Heslo"
+	passwordRequired: "Vyplňte heslo."
+	remember: "{1} Zůstat přihlášen %count% den|[2,4] Zůstat přihlášen %count% dny|[0,Inf] Zůstat přihlášen %count% dní"
+	submit: "Přihlásit se"
+
+demo:
+	title: "Ukázkový přístup"
+	credentials: "Jméno %username%, heslo %password%."
+	change: "Heslo změníte proměnnou ADMIN_PASSWORD (viz README)."
+
+error:
+	invalid: "Nesprávné jméno nebo heslo."
+	throttled: "Příliš mnoho neúspěšných pokusů. Zkuste to za pár minut."
+
+flash:
+	signedOut: "Odhlásili jste se."
+	inactive: "Kvůli nečinnosti jste byli odhlášeni. Přihlaste se znovu."

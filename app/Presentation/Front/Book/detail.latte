@@ -3,10 +3,10 @@
 {block content}
 <a n:href="default" class="back-link" data-back>
 	<svg aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
-	Zpět na katalog
+	{_book.detail.back}
 </a>
 
-<article class="book-detail">
+<article class="card book-detail">
 	<header class="book-detail__header">
 		<p n:if="$book->genre" class="book-detail__eyebrow">{$book->genre}</p>
 		<h1 class="book-detail__title">{$book->title}</h1>
@@ -15,14 +15,14 @@
 
 	<dl class="facts">
 		<div class="facts__item">
-			<dt>Rok vydání</dt>
+			<dt>{_book.column.year}</dt>
 			<dd>{$book->publishedYear}</dd>
 		</div>
 		<div class="facts__item">
-			<dt>Hodnocení</dt>
+			<dt>{_book.column.rating}</dt>
 			<dd>
 				{include rating, rating: $book->rating}
-				<span n:if="$book->rating !== null" class="facts__note">{$book->rating} z 5</span>
+				<span n:if="$book->rating !== null" class="facts__note">{_book.detail.ratingOf, ['rating' => $book->rating, 'max' => 5]}</span>
 			</dd>
 		</div>
 		<div n:if="$book->isbn" class="facts__item">
@@ -32,18 +32,19 @@
 	</dl>
 
 	<section class="book-detail__annotation" aria-labelledby="annotation-title">
-		<h2 id="annotation-title" class="section-title">Anotace</h2>
-		{if $book->annotationParagraphs()}
-			<p n:foreach="$book->annotationParagraphs() as $paragraph">{$paragraph}</p>
+		<h2 id="annotation-title" class="section-title">{_book.detail.annotation}</h2>
+		{var $paragraphs = ($book->annotation|paragraphs)}
+		{if $paragraphs}
+			<p n:foreach="$paragraphs as $paragraph">{$paragraph}</p>
 		{else}
-			<p class="muted">Anotace zatím chybí.</p>
+			<p class="muted">{_book.detail.noAnnotation}</p>
 		{/if}
 	</section>
 
 	<footer n:if="$user->isLoggedIn()" class="book-detail__footer">
 		<a n:href=":Admin:Book:edit $book->id" class="button button--secondary">
 			<svg class="button__icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
-			Upravit knihu
+			{_book.detail.edit}
 		</a>
 	</footer>
 </article>

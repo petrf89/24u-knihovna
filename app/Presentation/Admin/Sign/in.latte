@@ -1,10 +1,10 @@
-{block title}Přihlášení{/block}
+{block title}{_sign.title}{/block}
 
 {block content}
 <div class="auth">
 	<div class="card auth__card">
-		<h1 class="page-title">Přihlášení do administrace</h1>
-		<p class="page-lead">Správa katalogu: přidávání, úpravy a import knih.</p>
+		<h1 class="page-title">{_sign.heading}</h1>
+		<p class="page-lead">{_sign.lead}</p>
 
 		<form n:name="signInForm" class="form" novalidate>
 			{include formErrors, form: $form}
@@ -12,17 +12,19 @@
 			{include field, control: $form['password']}
 			<div class="field field--checkbox">
 				<input n:name="remember" class="checkbox">
-				<label n:name="remember">Zůstat přihlášen 14 dní</label>
+				<label n:name="remember">{_$form['remember']->getCaption()}</label>
 			</div>
 			<div class="form__actions">
-				<button n:name="send" class="button button--block">Přihlásit se</button>
+				<button n:name="send" class="button button--block">{_sign.form.submit}</button>
 			</div>
 		</form>
 
 		<aside n:if="$demoCredentials" class="hint-box">
-			<p class="hint-box__title">Ukázkový přístup</p>
-			<p>Jméno <code>{$demoCredentials->username}</code>, heslo <code>{$demoCredentials->password}</code>.
-				Heslo změníte proměnnou <code>ADMIN_PASSWORD</code> (viz README).</p>
+			<p class="hint-box__title">{_sign.demo.title}</p>
+			<p>
+				{_sign.demo.credentials, ['username' => $demoCredentials->username, 'password' => $demoCredentials->password]}
+				{_sign.demo.change}
+			</p>
 		</aside>
 	</div>
 </div>

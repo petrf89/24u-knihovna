@@ -5,8 +5,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>{ifset title}{include title|stripHtml} · {/ifset}Knihovna</title>
-	<meta name="description" content="Katalog knih s vyhledáváním, detailem a tiskem seznamu.">
+	<title>{ifset title}{include title|stripHtml} · {/ifset}{_app.name}</title>
+	<meta name="description" content="{_app.description}">
 	<link rel="icon" href="{$basePath}/favicon.svg" type="image/svg+xml">
 	<link rel="stylesheet" href="{$basePath}/{asset('assets/css/app.css')}">
 	<script src="{$basePath}/{asset('assets/js/netteForms.min.js')}" defer></script>
@@ -16,30 +16,30 @@
 <body n:class="$isAdmin ? is-admin, $bodyClass ?? null">
 	{include icons}
 
-	<a class="skip-link" href="#main">Přeskočit na obsah</a>
+	<a class="skip-link" href="#main">{_app.skipLink}</a>
 
 	<header class="site-header">
 		<div class="container site-header__inner">
 			<a n:href=":Front:Book:default" class="brand">
 				<svg class="brand__icon" aria-hidden="true"><use href="#icon-book"></use></svg>
-				<span class="brand__name">Knihovna</span>
-				<span n:if="$isAdmin" class="brand__badge">administrace</span>
+				<span class="brand__name">{_app.name}</span>
+				<span n:if="$isAdmin" class="brand__badge">{_app.nav.admin}</span>
 			</a>
 
-			<nav class="site-nav" aria-label="Hlavní navigace">
+			<nav class="site-nav" aria-label="{_app.nav.label}">
 				{if $isAdmin && $user->isLoggedIn()}
-					<a n:href=":Admin:Book:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Book:default') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Book:default') ? 'page' : null">Knihy</a>
-					<a n:href=":Admin:Book:add" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Book:add') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Book:add') ? 'page' : null">Přidat knihu</a>
-					<a n:href=":Admin:Import:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Import:*') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Import:*') ? 'page' : null">Import</a>
+					<a n:href=":Admin:Book:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Book:default') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Book:default') ? 'page' : null">{_app.nav.books}</a>
+					<a n:href=":Admin:Book:add" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Book:add') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Book:add') ? 'page' : null">{_app.nav.addBook}</a>
+					<a n:href=":Admin:Import:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Admin:Import:*') ? is-active" n:attr="aria-current: $presenter->isLinkCurrent(':Admin:Import:*') ? 'page' : null">{_app.nav.import}</a>
 					<span class="site-nav__divider" aria-hidden="true"></span>
-					<a n:href=":Front:Book:default" class="site-nav__link">Zobrazit katalog</a>
-					<a n:href=":Admin:Sign:out" class="site-nav__link site-nav__link--muted" title="Přihlášen jako {$user->getIdentity()?->username}">Odhlásit se</a>
+					<a n:href=":Front:Book:default" class="site-nav__link">{_app.nav.showCatalog}</a>
+					<a n:href=":Admin:Sign:out" class="site-nav__link site-nav__link--muted" title="{_app.nav.signedInAs, ['name' => $user->getIdentity()?->username]}">{_app.nav.signOut}</a>
 				{else}
-					<a n:href=":Front:Book:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Front:Book:*') ? is-active">Katalog</a>
+					<a n:href=":Front:Book:default" n:class="site-nav__link, $presenter->isLinkCurrent(':Front:Book:*') ? is-active">{_app.nav.catalog}</a>
 					{if $user->isLoggedIn()}
-						<a n:href=":Admin:Book:default" class="site-nav__link">Administrace</a>
+						<a n:href=":Admin:Book:default" class="site-nav__link">{_app.nav.administration}</a>
 					{else}
-						<a n:href=":Admin:Sign:in" n:class="site-nav__link, site-nav__link--muted, $presenter->isLinkCurrent(':Admin:Sign:in') ? is-active">Přihlásit se</a>
+						<a n:href=":Admin:Sign:in" n:class="site-nav__link, site-nav__link--muted, $presenter->isLinkCurrent(':Admin:Sign:in') ? is-active">{_app.nav.signIn}</a>
 					{/if}
 				{/if}
 			</nav>
@@ -61,8 +61,8 @@
 	</main>
 
 	<footer class="site-footer">
-		<div class="container site-footer__inner">
-			<span>Knihovna · evidence knih</span>
+		<div class="container">
+			<span>{_app.footer}</span>
 		</div>
 	</footer>
 </body>

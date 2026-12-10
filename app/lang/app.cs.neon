@@ -1,0 +1,35 @@
+name: "Knihovna"
+description: "Katalog knih s vyhledáváním, detailem a tiskem seznamu."
+skipLink: "Přeskočit na obsah"
+footer: "Knihovna · evidence knih"
+
+nav:
+	label: "Hlavní navigace"
+	admin: "administrace"
+	catalog: "Katalog"
+	books: "Knihy"
+	addBook: "Přidat knihu"
+	import: "Import"
+	showCatalog: "Zobrazit katalog"
+	administration: "Administrace"
+	signIn: "Přihlásit se"
+	signOut: "Odhlásit se"
+	signedInAs: "Přihlášen jako %name%"
+
+rating:
+	none: "bez hodnocení"
+	label: "Hodnocení %rating% z %max%"
+
+form:
+	optional: "nepovinné"
+	cancel: "Zrušit"
+	uploadFailed: "Soubor se nepodařilo nahrát. Zkuste to znovu."
+
+error:
+	notFoundTitle: "Stránka nenalezena"
+	requestTitle: "Chyba požadavku"
+	notFound: "Tuhle stránku jsme nenašli"
+	notFoundText: "Odkaz je možná neplatný, nebo kniha z katalogu mezitím zmizela."
+	forbidden: "Sem nemáte přístup"
+	failed: "Požadavek se nepodařilo zpracovat"
+	toCatalog: "Přejít do katalogu"

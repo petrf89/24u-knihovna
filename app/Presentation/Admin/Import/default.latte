@@ -1,15 +1,11 @@
-{block title}Import knih{/block}
+{block title}{_import.title}{/block}
 
 {block content}
 <div class="page-head">
 	<div>
-		<h1 class="page-title">Import knih</h1>
+		<h1 class="page-title">{_import.title}</h1>
 		<p class="page-lead">
-			{if $preview}
-				Zkontrolujte náhled. Uloží se jen nové knihy, duplicity a chybné záznamy se přeskočí.
-			{else}
-				Nahrajte soubor <code>books.json</code>. Před uložením uvidíte náhled se všemi kontrolami.
-			{/if}
+			{_$preview ? 'import.leadPreview' : 'import.leadUpload'}
 		</p>
 	</div>
 </div>
@@ -19,14 +15,14 @@
 
 	<section class="card import-preview" aria-labelledby="preview-title">
 		<div class="import-preview__head">
-			<h2 id="preview-title" class="section-title">Náhled souboru <code>{$preview->fileName}</code></h2>
-			<div class="import-filter" role="group" aria-label="Filtrovat záznamy">
+			<h2 id="preview-title" class="section-title">{_import.preview.heading, ['file' => $preview->fileName]}</h2>
+			<div class="import-filter" role="group" aria-label="{_import.preview.filter}">
 				<button type="button" class="chip is-active" data-import-filter="all" aria-pressed="true">
-					Vše <span class="chip__count">{count($preview->rows)}</span>
+					{_import.preview.all} <span class="chip__count">{count($preview->rows)}</span>
 				</button>
 				{foreach $statuses as $status}
 					<button n:if="$preview->count($status) > 0" type="button" class="chip chip--{$status->value}" data-import-filter="{$status->value}" aria-pressed="false">
-						{$status->label()} <span class="chip__count">{$preview->count($status)}</span>
+						{_$status->label()} <span class="chip__count">{$preview->count($status)}</span>
 					</button>
 				{/foreach}
 			</div>
@@ -36,11 +32,11 @@
 			<table class="import-table">
 				<thead>
 					<tr>
-						<th scope="col" class="is-numeric">#</th>
-						<th scope="col">Název</th>
-						<th scope="col">Autor</th>
-						<th scope="col" class="is-numeric">Rok</th>
-						<th scope="col">Stav</th>
+						<th scope="col" class="is-numeric">{_import.preview.position}</th>
+						<th scope="col">{_book.column.title}</th>
+						<th scope="col">{_book.column.author}</th>
+						<th scope="col" class="is-numeric">{_import.preview.year}</th>
+						<th scope="col">{_import.preview.status}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -50,9 +46,9 @@
 						<td>{$row->book?->author ?: '–'}</td>
 						<td class="is-numeric">{$row->book?->publishedYear ?? '–'}</td>
 						<td>
-							<span class="badge badge--{$row->status->value}">{$row->status->label()}</span>
+							<span class="tag badge--{$row->status->value}">{_$row->status->label()}</span>
 							<ul n:if="$row->messages" class="import-table__messages">
-								<li n:foreach="$row->messages as $message">{$message}</li>
+								<li n:foreach="$row->messages as $message">{_$message}</li>
 							</ul>
 						</td>
 					</tr>
@@ -60,19 +56,19 @@
 			</table>
 		</div>
 
-		<div class="form__actions import-preview__actions">
+		<div class="form__actions">
 			<form n:name="confirmForm">
 				<input n:name="token">
 				<button n:name="import" class="button" disabled="{$newCount === 0}">
 					{if $newCount > 0}
-						Importovat {$newCount|plural: 'novou knihu', 'nové knihy', 'nových knih'}
+						{_import.preview.import, $newCount}
 					{else}
-						Není co importovat
+						{_import.preview.nothing}
 					{/if}
 				</button>
 			</form>
 			<form action="{link cancel!}" method="post">
-				<button type="submit" class="button button--ghost">Zrušit a nahrát jiný soubor</button>
+				<button type="submit" class="button button--ghost">{_import.preview.cancel}</button>
 			</form>
 		</div>
 	</section>
@@ -84,29 +80,29 @@
 
 			<label class="dropzone" for="{$form['file']->getHtmlId()}" data-dropzone>
 				<svg class="dropzone__icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
-				<span class="dropzone__title" data-dropzone-label>Přetáhněte soubor sem, nebo klikněte a vyberte ho</span>
-				<span class="dropzone__hint">Formát JSON, nejvýše {$maxFileSizeMb} MB</span>
+				<span class="dropzone__title" data-dropzone-label data-selected-label="{_import.upload.selected}">{_import.upload.drop}</span>
+				<span class="button button--secondary dropzone__button" aria-hidden="true">{_import.upload.choose}</span>
+				<span class="dropzone__hint">{_import.upload.hint, ['max' => $maxFileSizeMb]}</span>
 				<input n:name="file" class="dropzone__input">
 			</label>
 			<p class="field__error" data-field-error>{foreach $form['file']->getErrors() as $error}{$error} {/foreach}</p>
 
 			<div class="form__actions">
-				<button n:name="send" class="button">Načíst a zkontrolovat</button>
+				<button n:name="send" class="button">{_import.upload.submit}</button>
 			</div>
 		</form>
 
-		<div class="divider"><span>nebo</span></div>
+		<div class="divider"><span>{_import.upload.or}</span></div>
 
 		<form action="{link useSample!}" method="post" class="import-upload__sample">
-			<button type="submit" class="button button--secondary">Použít připravený soubor books.json</button>
-			<p class="muted">Ukázkový soubor je součástí aplikace (<code>data/books.json</code>).</p>
+			<button type="submit" class="button button--secondary">{_import.upload.useSample}</button>
+			<p class="muted">{_import.upload.sampleHint}</p>
 		</form>
 	</section>
 
 	<details class="card format-help">
-		<summary>Jaký formát souboru očekáváme?</summary>
-		<p>Pole objektů, nebo objekt s klíčem <code>books</code>. Povinné jsou název, autor a rok vydání.
-			Rozpoznáme i české názvy klíčů (<code>nazev</code>, <code>autor</code>, <code>rok</code>…) a autory zapsané jako pole.</p>
+		<summary>{_import.format.question}</summary>
+		<p>{_import.format.text}</p>
 		<pre><code>[
   {
     "title": "Saturnin",
@@ -117,6 +113,6 @@
     "annotation": "Vypravěč najme sluhu…"
   }
 ]</code></pre>
-		<p>Knihu se stejným názvem, autorem a rokem (nebo stejným ISBN) považujeme za duplicitu a znovu ji neuložíme.</p>
+		<p>{_import.format.duplicates}</p>
 	</details>
 {/if}

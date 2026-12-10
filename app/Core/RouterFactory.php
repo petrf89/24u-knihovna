@@ -8,23 +8,23 @@ use Nette\Application\Routers\RouteList;
 
 final class RouterFactory
 {
-	public static function createRouter(): RouteList
-	{
-		$router = new RouteList();
+    public static function createRouter(): RouteList
+    {
+        $router = new RouteList();
 
-		$router->withModule('Admin')
-			->addRoute('admin/prihlaseni', 'Sign:in')
-			->addRoute('admin/odhlaseni', 'Sign:out')
-			->addRoute('admin/import', 'Import:default')
-			->addRoute('admin/kniha/nova', 'Book:add')
-			->addRoute('admin/kniha/<id \d+>', 'Book:edit')
-			->addRoute('admin', 'Book:default');
+        $router->withModule('Admin')
+            ->addRoute('admin/sign-in', 'Sign:in')
+            ->addRoute('admin/sign-out', 'Sign:out')
+            ->addRoute('admin/import', 'Import:default')
+            ->addRoute('admin/book/new', 'Book:add')
+            ->addRoute('admin/book/<id \d+>', 'Book:edit')
+            ->addRoute('admin', 'Book:default');
 
-		$router->withModule('Front')
-			->addRoute('kniha/<id \d+>', 'Book:detail')
-			->addRoute('tisk', 'Book:print')
-			->addRoute('', 'Book:default');
+        $router->withModule('Front')
+            ->addRoute('book/<id \d+>', 'Book:detail')
+            ->addRoute('print', 'Book:print')
+            ->addRoute('', 'Book:default');
 
-		return $router;
-	}
+        return $router;
+    }
 }

@@ -11,10 +11,10 @@ use Nette\Application\BadRequestException;
 #[Requires(methods: '*', forward: true)]
 final class Error4xxPresenter extends BasePresenter
 {
-	public function renderDefault(BadRequestException $exception): void
-	{
-		$code = $exception->getCode();
-		$this->getHttpResponse()->setCode($code);
-		$this->template->httpCode = $code;
-	}
+    public function renderDefault(BadRequestException $exception): void
+    {
+        $code = $exception->getCode();
+        $this->getHttpResponse()->setCode($code);
+        $this->template->httpCode = $code;
+    }
 }

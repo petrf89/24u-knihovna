@@ -19,6 +19,7 @@ services:
 		password: %admin.password%
 		visible: %admin.isDefault%
 	)
+	- App\Presentation\Accessory\BookGrid\BookGridFactory
 	- App\Presentation\Admin\Book\BookFormFactory
 	- App\Presentation\Admin\Sign\SignInFormFactory
 

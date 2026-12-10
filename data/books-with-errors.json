@@ -22,10 +22,9 @@
 			"rating": 7
 		},
 		{
-			"title": "Špatné ISBN",
+			"title": "Kniha z budoucnosti",
 			"author": "Testovací Autor",
-			"year": 2015,
-			"isbn": "978-80-000-0000-1"
+			"year": 2999
 		},
 		"tohle není kniha",
 		{

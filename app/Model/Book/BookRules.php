@@ -4,65 +4,72 @@ declare(strict_types=1);
 
 namespace App\Model\Book;
 
-/** Validation limits shared by the admin form and the JSON import. */
+use Contributte\Translation\Wrappers\Message;
+
+/** Book validation for the form and the import; the server-side source of truth. */
 final class BookRules
 {
-	public const TITLE_MAX_LENGTH = 255;
-	public const AUTHOR_MAX_LENGTH = 255;
-	public const GENRE_MAX_LENGTH = 100;
-	public const ANNOTATION_MAX_LENGTH = 5000;
-	public const YEAR_MIN = 1;
-	public const RATING_MIN = 1;
-	public const RATING_MAX = 5;
+    public const TITLE_MAX_LENGTH = 255;
+    public const AUTHOR_MAX_LENGTH = 255;
+    public const GENRE_MAX_LENGTH = 100;
+    public const ISBN_MAX_LENGTH = 20;
+    public const ANNOTATION_MAX_LENGTH = 5000;
+    public const YEAR_MIN = 1;
+    public const RATING_MIN = 1;
+    public const RATING_MAX = 5;
 
+    public static function yearMax(): int
+    {
+        return (int) date('Y');
+    }
 
-	public static function yearMax(): int
-	{
-		return (int) date('Y');
-	}
+    /**
+     * @return list<Message>
+     */
+    public static function validate(BookData $book): array
+    {
+        $errors = [];
 
+        if ($book->title === '') {
+            $errors[] = new Message('book.validation.titleMissing');
+        }
 
-	/**
-	 * @return list<string>
-	 */
-	public static function validate(BookData $book): array
-	{
-		$errors = [];
+        if ($book->author === '') {
+            $errors[] = new Message('book.validation.authorMissing');
+        }
 
-		if ($book->title === '') {
-			$errors[] = 'Chybí název knihy.';
-		} elseif (mb_strlen($book->title) > self::TITLE_MAX_LENGTH) {
-			$errors[] = 'Název je delší než ' . self::TITLE_MAX_LENGTH . ' znaků.';
-		}
+        if ($book->publishedYear === null) {
+            $errors[] = new Message('book.validation.yearMissing');
+        } elseif (!self::inRange($book->publishedYear, self::YEAR_MIN, self::yearMax())) {
+            $errors[] = new Message('book.validation.yearRange', ['min' => self::YEAR_MIN, 'max' => self::yearMax()]);
+        }
 
-		if ($book->author === '') {
-			$errors[] = 'Chybí autor.';
-		} elseif (mb_strlen($book->author) > self::AUTHOR_MAX_LENGTH) {
-			$errors[] = 'Jméno autora je delší než ' . self::AUTHOR_MAX_LENGTH . ' znaků.';
-		}
+        $lengthLimits = [
+            'titleTooLong' => [$book->title, self::TITLE_MAX_LENGTH],
+            'authorTooLong' => [$book->author, self::AUTHOR_MAX_LENGTH],
+            'genreTooLong' => [$book->genre, self::GENRE_MAX_LENGTH],
+            'isbnTooLong' => [$book->isbn, self::ISBN_MAX_LENGTH],
+            'annotationTooLong' => [$book->annotation, self::ANNOTATION_MAX_LENGTH],
+        ];
 
-		if ($book->publishedYear === null) {
-			$errors[] = 'Chybí rok vydání.';
-		} elseif ($book->publishedYear < self::YEAR_MIN || $book->publishedYear > self::yearMax()) {
-			$errors[] = 'Rok vydání musí být mezi ' . self::YEAR_MIN . ' a ' . self::yearMax() . '.';
-		}
+        foreach ($lengthLimits as $key => [$value, $max]) {
+            if (mb_strlen((string) $value) > $max) {
+                $errors[] = new Message("book.validation.{$key}", $max);
+            }
+        }
 
-		if ($book->genre !== null && mb_strlen($book->genre) > self::GENRE_MAX_LENGTH) {
-			$errors[] = 'Žánr je delší než ' . self::GENRE_MAX_LENGTH . ' znaků.';
-		}
+        if ($book->rating !== null && !self::inRange($book->rating, self::RATING_MIN, self::RATING_MAX)) {
+            $errors[] = new Message('book.validation.ratingRange', [
+                'min' => self::RATING_MIN,
+                'max' => self::RATING_MAX,
+            ]);
+        }
 
-		if ($book->isbn !== null && !Isbn::isValid($book->isbn)) {
-			$errors[] = "ISBN {$book->isbn} není platné.";
-		}
+        return $errors;
+    }
 
-		if ($book->annotation !== null && mb_strlen($book->annotation) > self::ANNOTATION_MAX_LENGTH) {
-			$errors[] = 'Anotace je delší než ' . self::ANNOTATION_MAX_LENGTH . ' znaků.';
-		}
-
-		if ($book->rating !== null && ($book->rating < self::RATING_MIN || $book->rating > self::RATING_MAX)) {
-			$errors[] = 'Hodnocení musí být od ' . self::RATING_MIN . ' do ' . self::RATING_MAX . '.';
-		}
-
-		return $errors;
-	}
+    private static function inRange(int $value, int $min, int $max): bool
+    {
+        return $value >= $min && $value <= $max;
+    }
 }

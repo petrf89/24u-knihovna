@@ -1,0 +1,58 @@
+title: "Import knih"
+leadUpload: "Nahrajte soubor books.json. Před uložením uvidíte náhled se všemi kontrolami."
+leadPreview: "Zkontrolujte náhled. Uloží se jen nové knihy, duplicity a chybné záznamy přeskočíme."
+
+status:
+	new: "Nová"
+	duplicate: "Duplicita"
+	invalid: "Chyba"
+
+preview:
+	heading: "Náhled souboru %file%"
+	filter: "Filtrovat záznamy"
+	all: "Vše"
+	position: "#"
+	year: "Rok"
+	status: "Stav"
+	import: "{1} Importovat %count% novou knihu|[2,4] Importovat %count% nové knihy|[0,Inf] Importovat %count% nových knih"
+	nothing: "Není co importovat"
+	cancel: "Zrušit a nahrát jiný soubor"
+	submit: "Importovat"
+
+upload:
+	file: "Soubor JSON"
+	fileRequired: "Vyberte soubor s knihami."
+	fileTooBig: "Soubor může mít nejvýše %max% MB."
+	submit: "Načíst a zkontrolovat"
+	drop: "Přetáhněte soubor sem, nebo klikněte a vyberte ho"
+	choose: "Vybrat soubor"
+	selected: "Vybraný soubor: %name%"
+	hint: "Formát JSON, nejvýše %max% MB"
+	or: "nebo"
+	useSample: "Použít připravený soubor books.json"
+	sampleHint: "Ukázkový soubor je součástí aplikace (data/books.json)."
+
+format:
+	question: "Jaký formát souboru očekáváme?"
+	text: "Pole objektů, nebo objekt s klíčem books. Povinné jsou název, autor a rok vydání. Poradíme si i s českými názvy klíčů (nazev, autor, rok…) a s více autory zapsanými jako pole."
+	duplicates: "Kniha se stejným názvem, autorem a rokem je duplicita a neuloží se."
+
+error:
+	notJson: "Nahrajte soubor s příponou .json."
+	tooBig: "Soubor je příliš velký, limit je %max% MB."
+	empty: "Soubor je prázdný."
+	encoding: "Soubor není v kódování UTF-8. Uložte ho znovu jako UTF-8."
+	json: "Soubor není platný JSON. Zkontrolujte uvozovky, čárky a závorky."
+	noBooks: "Soubor neobsahuje žádné knihy."
+	noList: "V souboru jsme nenašli seznam knih. Čekali jsme pole objektů s klíči title, author a year."
+	notObject: "Záznam není objekt s údaji o knize."
+
+row:
+	duplicateInCatalog: "Stejná kniha už v katalogu je."
+	duplicateInFile: "Stejnou knihu obsahuje záznam č. %position%."
+
+flash:
+	otherTab: "Mezitím jste v jiné záložce načetli jiný soubor. Zkontrolujte náhled."
+	expired: "Náhled vypršel nebo byl zrušen. Načtěte soubor znovu."
+	imported: "{0} Ze souboru %file% nepřibyla žádná kniha.|{1} Ze souboru %file% přibyla %count% kniha.|[2,4] Ze souboru %file% přibyly %count% knihy.|[0,Inf] Ze souboru %file% přibylo %count% knih."
+	skipped: "{1} %count% záznam jsme přeskočili, protože už v katalogu je nebo obsahuje chybu.|[2,4] %count% záznamy jsme přeskočili, protože už v katalogu jsou nebo obsahují chybu.|[0,Inf] %count% záznamů jsme přeskočili, protože už v katalogu jsou nebo obsahují chybu."

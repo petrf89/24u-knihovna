@@ -1,86 +1,21 @@
-{block title}Správa knih{/block}
+{block title}{_book.admin.title}{/block}
 
 {block content}
 <div class="page-head">
 	<div>
-		<h1 class="page-title">Správa knih</h1>
-		<p class="page-lead">{$paginator->getItemCount()|plural: 'kniha', 'knihy', 'knih'}{if $query->isFiltered()} odpovídá hledání{else} v katalogu{/if}</p>
+		<h1 class="page-title">{_book.admin.title}</h1>
+		<p class="page-lead">{_book.admin.total, $totalCount}</p>
 	</div>
 	<div class="page-head__actions">
 		<a n:href=":Admin:Import:default" class="button button--secondary">
 			<svg class="button__icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
-			Importovat
+			{_book.admin.import}
 		</a>
 		<a n:href="add" class="button">
 			<svg class="button__icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-			Přidat knihu
+			{_book.admin.add}
 		</a>
 	</div>
 </div>
 
-<form action="{link default}" method="get" class="search" role="search" data-live-search>
-	<label for="search-input" class="search__label">Hledat</label>
-	<div class="search__row">
-		<div class="search__field">
-			<svg class="search__icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-			<input type="search" id="search-input" name="q" value="{$query->search}" class="search__input"
-				placeholder="Název, autor nebo žánr…" autocomplete="off">
-		</div>
-		<button type="submit" class="button">Hledat</button>
-	</div>
-	{foreach $query->linkParameters() as $name => $value}
-		<input n:if="$name !== 'q' && $value !== null" type="hidden" name="{$name}" value="{$value}">
-	{/foreach}
-</form>
-
-<div n:snippet="results" class="results">
-	{if $books}
-		<table class="book-table book-table--admin">
-			<caption class="visually-hidden">Knihy v katalogu</caption>
-			<thead>
-				<tr>
-					{foreach $sortColumns as $column}
-						{include sortHeader, column: $column, query: $query, destination: 'default', class: $column === App\Model\Book\BookSort::Year ? 'is-numeric' : ''}
-					{/foreach}
-					<th scope="col"><span class="visually-hidden">Akce</span></th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr n:foreach="$books as $book" class="book-table__row">
-					<td class="book-table__main">
-						<a n:href="edit $book->id" class="book-table__title">{$book->title}</a>
-						<span n:if="$book->genre" class="tag">{$book->genre}</span>
-					</td>
-					<td data-label="Autor">{$book->author}</td>
-					<td data-label="Rok vydání" class="is-numeric">{$book->publishedYear}</td>
-					<td data-label="Hodnocení">{include rating, rating: $book->rating, size: 'small'}</td>
-					<td class="book-table__actions">
-						<a n:href="edit $book->id" class="icon-button" title="Upravit">
-							<svg aria-hidden="true"><use href="#icon-edit"></use></svg>
-							<span class="visually-hidden">Upravit {$book->title}</span>
-						</a>
-						<form action="{link delete! $book->id}" method="post" data-confirm="Opravdu smazat knihu „{$book->title}“?">
-							<button type="submit" class="icon-button icon-button--danger" title="Smazat">
-								<svg aria-hidden="true"><use href="#icon-trash"></use></svg>
-								<span class="visually-hidden">Smazat {$book->title}</span>
-							</button>
-						</form>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-
-		{include pagination, paginator: $paginator, parameters: $query->linkParameters(), destination: 'default'}
-	{elseif $query->isFiltered()}
-		<div class="empty-state">
-			<p class="empty-state__title">Nic jsme nenašli.</p>
-			<p><a n:href="default" data-ajax>Zobrazit všechny knihy</a></p>
-		</div>
-	{else}
-		<div class="empty-state">
-			<svg class="empty-state__icon" aria-hidden="true"><use href="#icon-book"></use></svg>
-			<p class="empty-state__title">V katalogu zatím nejsou žádné knihy.</p>
-			<p><a n:href="add">Přidejte první knihu</a> nebo <a n:href=":Admin:Import:default">naimportujte soubor books.json</a>.</p>
-		</div>
-	{/if}
-</div>
+{control bookGrid}

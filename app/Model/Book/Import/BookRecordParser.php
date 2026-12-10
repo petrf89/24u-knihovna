@@ -5,263 +5,162 @@ declare(strict_types=1);
 namespace App\Model\Book\Import;
 
 use App\Model\Book\BookData;
-use App\Model\Book\Isbn;
+use App\Model\Convert;
+use Contributte\Translation\Wrappers\Message;
 use Nette\Utils\Json;
 use Nette\Utils\JsonException;
 use Nette\Utils\Strings;
 
 /**
- * Turns the content of books.json into BookData objects.
- * Accepts common key variants (English / Czech, camelCase / snake_case), because the file format is not fixed.
+ * Parses the import JSON into BookData; keys may be English or Czech, in any case, with or without diacritics.
  */
 final class BookRecordParser
 {
-	public const MAX_RECORDS = 5000;
+    private const LIST_KEYS = [
+        'books',
+        'knihy',
+        'items',
+        'data',
+    ];
 
-	private const LIST_KEYS = [
-		'books',
-		'knihy',
-		'items',
-		'data',
-		'records',
-	];
+    private const FIELD_ALIASES = [
+        'title' => ['title', 'name', 'nazev'],
+        'author' => ['author', 'authors', 'autor', 'autori'],
+        'year' => ['year', 'published', 'publishedyear', 'publicationyear', 'rok', 'rokvydani'],
+        'genre' => ['genre', 'genres', 'zanr'],
+        'isbn' => ['isbn'],
+        'annotation' => ['annotation', 'description', 'anotace', 'popis'],
+        'rating' => ['rating', 'hodnoceni'],
+    ];
 
-	private const FIELD_ALIASES = [
-		'title' => [
-			'title',
-			'name',
-			'nazev',
-			'název',
-			'booktitle',
-			'book_title',
-		],
-		'author' => [
-			'author',
-			'authors',
-			'autor',
-			'autori',
-			'autoři',
-			'writer',
-		],
-		'year' => [
-			'year',
-			'published',
-			'publishedyear',
-			'published_year',
-			'publicationyear',
-			'publication_year',
-			'year_published',
-			'publishedat',
-			'published_at',
-			'rok',
-			'rokvydani',
-			'rok_vydani',
-			'rok_vydání',
-			'rokvydání',
-		],
-		'genre' => [
-			'genre',
-			'genres',
-			'zanr',
-			'žánr',
-			'category',
-		],
-		'isbn' => [
-			'isbn',
-			'isbn13',
-			'isbn_13',
-			'isbn10',
-			'isbn_10',
-		],
-		'annotation' => [
-			'annotation',
-			'description',
-			'summary',
-			'abstract',
-			'anotace',
-			'popis',
-		],
-		'rating' => [
-			'rating',
-			'score',
-			'stars',
-			'hodnoceni',
-			'hodnocení',
-		],
-	];
+    /**
+     * @return list<BookData|Message> BookData, or an error for records that are not objects
+     * @throws ImportException
+     */
+    public function parse(string $content): array
+    {
+        if (!Strings::checkEncoding($content)) {
+            throw new ImportException(new Message('import.error.encoding'));
+        }
 
+        $content = Strings::trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $content));
 
-	/**
-	 * @return list<BookData|string> BookData, or an error message for records that are not objects
-	 * @throws ImportException
-	 */
-	public function parse(string $content): array
-	{
-		$content = Strings::trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $content));
+        if ($content === '') {
+            throw new ImportException(new Message('import.error.empty'));
+        }
 
-		if ($content === '') {
-			throw new ImportException('Soubor je prázdný.');
-		}
+        try {
+            $data = Json::decode($content, forceArrays: true);
+        } catch (JsonException) {
+            throw new ImportException(new Message('import.error.json'));
+        }
 
-		try {
-			$data = Json::decode($content, forceArrays: true);
-		} catch (JsonException $e) {
-			throw new ImportException(match ($e->getCode()) {
-				JSON_ERROR_UTF8, JSON_ERROR_UTF16 => 'Soubor není v kódování UTF-8. Uložte ho prosím znovu jako UTF-8 (v Poznámkovém bloku: Uložit jako → Kódování UTF-8).',
-				default => 'Soubor není platný JSON. Zkontrolujte prosím uvozovky, čárky a závorky.',
-			});
-		}
+        $records = $this->extractRecords($data);
 
-		$records = $this->extractRecords($data);
+        if ($records === []) {
+            throw new ImportException(new Message('import.error.noBooks'));
+        }
 
-		if ($records === []) {
-			throw new ImportException('Soubor neobsahuje žádné knihy.');
-		}
+        return array_map(
+            fn (mixed $record): BookData|Message => is_array($record)
+                ? $this->toBookData($record)
+                : new Message('import.error.notObject'),
+            $records,
+        );
+    }
 
-		if (count($records) > self::MAX_RECORDS) {
-			throw new ImportException('Soubor obsahuje víc než ' . self::MAX_RECORDS . ' knih. Rozdělte ho prosím na menší části.');
-		}
+    /**
+     * @return list<mixed>
+     */
+    private function extractRecords(mixed $data): array
+    {
+        if (is_array($data) && array_is_list($data)) {
+            return $data;
+        }
 
-		return array_map(
-			fn (mixed $record): BookData|string => is_array($record)
-				? $this->toBookData($record)
-				: 'Záznam není objekt s údaji o knize.',
-			$records,
-		);
-	}
+        foreach (is_array($data) ? $data : [] as $key => $value) {
+            $isList = is_array($value) && array_is_list($value);
 
+            if ($isList && in_array(self::normalizeKey($key), self::LIST_KEYS, true)) {
+                return $value;
+            }
+        }
 
-	/**
-	 * @return list<mixed>
-	 */
-	private function extractRecords(mixed $data): array
-	{
-		if (is_array($data) && array_is_list($data)) {
-			return $data;
-		}
+        throw new ImportException(new Message('import.error.noList'));
+    }
 
-		if (is_array($data)) {
-			foreach ($data as $key => $value) {
-				if (in_array(Strings::lower((string) $key), self::LIST_KEYS, true) && is_array($value) && array_is_list($value)) {
-					return $value;
-				}
-			}
+    /**
+     * @param array<mixed> $record
+     */
+    private function toBookData(array $record): BookData
+    {
+        $values = [];
 
-			if ($this->pick($data, 'title') !== null) {
-				return [$data];
-			}
-		}
+        foreach ($record as $key => $value) {
+            $values[self::normalizeKey($key)] = $value;
+        }
 
-		throw new ImportException('V souboru jsme nenašli seznam knih. Očekáváme pole objektů, např. [{"title": "…", "author": "…", "year": 1990}].');
-	}
+        $pick = static function (string $field) use ($values): mixed {
+            foreach (self::FIELD_ALIASES[$field] as $alias) {
+                if (array_key_exists($alias, $values)) {
+                    return $values[$alias];
+                }
+            }
 
+            return null;
+        };
 
-	/**
-	 * @param array<mixed> $record
-	 */
-	private function toBookData(array $record): BookData
-	{
-		$isbn = $this->toText($this->pick($record, 'isbn'));
+        return new BookData(
+            title: Convert::toText($pick('title')) ?? '',
+            author: $this->toNameList($pick('author')) ?? '',
+            publishedYear: $this->toYear($pick('year')),
+            genre: $this->toNameList($pick('genre')),
+            isbn: Convert::toText($pick('isbn')),
+            annotation: Convert::toMultilineText($pick('annotation')),
+            rating: $this->toRating($pick('rating')),
+        );
+    }
 
-		return new BookData(
-			title: $this->toText($this->pick($record, 'title')) ?? '',
-			author: $this->toNameList($this->pick($record, 'author')) ?? '',
-			publishedYear: $this->toYear($this->pick($record, 'year')),
-			genre: $this->toNameList($this->pick($record, 'genre')),
-			isbn: $isbn === null ? null : Isbn::normalize($isbn),
-			annotation: $this->toText($this->pick($record, 'annotation'), multiline: true),
-			rating: $this->toRating($this->pick($record, 'rating')),
-		);
-	}
+    private static function normalizeKey(int|string $key): string
+    {
+        return (string) preg_replace('/[^a-z]/', '', Strings::toAscii(Strings::lower((string) $key)));
+    }
 
+    /**
+     * Accepts a string or a list of strings.
+     */
+    private function toNameList(mixed $value): ?string
+    {
+        if (!is_array($value)) {
+            return Convert::toText($value);
+        }
 
-	/**
-	 * @param array<mixed> $record
-	 */
-	private function pick(array $record, string $field): mixed
-	{
-		$normalized = [];
+        $names = array_filter(array_map(Convert::toText(...), $value));
 
-		foreach ($record as $key => $value) {
-			$normalized[Strings::lower((string) $key)] = $value;
-		}
+        return $names === [] ? null : implode(', ', $names);
+    }
 
-		foreach (self::FIELD_ALIASES[$field] as $alias) {
-			if (array_key_exists($alias, $normalized)) {
-				return $normalized[$alias];
-			}
-		}
+    private function toYear(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
 
-		return null;
-	}
+        if (is_string($value) && preg_match('/^\s*(-?\d{1,4})(?:\D|$)/', $value, $match) === 1) {
+            return (int) $match[1];
+        }
 
+        return null;
+    }
 
-	private function toText(mixed $value, bool $multiline = false): ?string
-	{
-		if (!is_scalar($value)) {
-			return null;
-		}
+    private function toRating(mixed $value): ?int
+    {
+        if (!is_numeric($value)) {
+            return null;
+        }
 
-		$text = $multiline
-			? Strings::trim(Strings::normalize((string) $value))
-			: Strings::trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+        $rating = (int) round((float) $value);
 
-		return $text === '' ? null : $text;
-	}
-
-
-	/**
-	 * Authors (and genres) may come as a string, a list of strings or objects with a "name" key.
-	 */
-	private function toNameList(mixed $value): ?string
-	{
-		if (is_array($value) && isset($value['name'])) {
-			return $this->toText($value['name']);
-		}
-
-		if (is_array($value)) {
-			$names = array_filter(array_map(
-				fn (mixed $item): ?string => is_array($item) ? $this->toText($item['name'] ?? null) : $this->toText($item),
-				$value,
-			));
-
-			return $names === [] ? null : implode(', ', $names);
-		}
-
-		return $this->toText($value);
-	}
-
-
-	private function toYear(mixed $value): ?int
-	{
-		if (is_int($value)) {
-			return $value;
-		}
-
-		if (is_float($value)) {
-			return (int) $value;
-		}
-
-		if (is_string($value) && preg_match('/^\s*(-?\d{1,4})(?:\D|$)/', $value, $match) === 1) {
-			return (int) $match[1];
-		}
-
-		return null;
-	}
-
-
-	private function toRating(mixed $value): ?int
-	{
-		if (is_string($value) && is_numeric(str_replace(',', '.', $value))) {
-			$value = (float) str_replace(',', '.', $value);
-		}
-
-		if (!is_int($value) && !is_float($value)) {
-			return null;
-		}
-
-		$rating = (int) round($value);
-
-		return $rating === 0 ? null : $rating;
-	}
+        return $rating === 0 ? null : $rating;
+    }
 }

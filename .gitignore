@@ -5,6 +5,5 @@
 !/temp/.gitkeep
 /log/*
 !/log/.gitkeep
-/config/local.neon
 .env
 /docs/predavka.md

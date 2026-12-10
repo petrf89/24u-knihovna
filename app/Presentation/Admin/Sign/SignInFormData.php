@@ -6,7 +6,9 @@ namespace App\Presentation\Admin\Sign;
 
 final class SignInFormData
 {
-	public string $username;
-	public string $password;
-	public bool $remember;
+    public string $username;
+
+    public string $password;
+
+    public bool $remember;
 }
